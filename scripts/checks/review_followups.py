@@ -1,12 +1,12 @@
 """The numbers the 2026-09-20 independent review said the paper must disclose.
 
-Each was first measured by a reviewing subagent on the sample as it stood
+Each was first measured during an independent review on the sample as it stood
 BEFORE the compilation fixes and the removal of the post-fire window. Those
 fixes moved every denominator, so the review's figures cannot be quoted. This
 recomputes each one on the current sample, so the paper cites a generated
 report rather than a stale review.
 
-Items are numbered as in `docs/reviews/TRIAGE.md`.
+Items keep the review's numbering (B1-B10).
 
   /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/checks/review_followups.py
 """

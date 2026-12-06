@@ -15,9 +15,9 @@ Built from 320 fire-by-date events across 3,204 published debris-flow records.
 
 Supports the AGU Fall Meeting 2026 abstract and a manuscript in preparation.
 **Numbers here are current as of the last run, not final** — the abstract was
-submitted before several corrections to the compilation, and `DECISIONS.md`
-records what changed and why. Anything quoted from this repository should be
-checked against the generated reports rather than against the abstract.
+submitted before several corrections to the compilation. Anything quoted from
+this repository should be checked against the generated reports rather than
+against the abstract.
 
 ## Two trees
 

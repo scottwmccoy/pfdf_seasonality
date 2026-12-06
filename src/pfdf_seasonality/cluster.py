@@ -2,9 +2,8 @@
 
 Events at one fire share a burn scar, and often a storm, so they are not
 independent draws. Any interval on an event-level statistic should resample
-whole fires; resampling events understates it. See `docs/reviews/independence.md`
-in the Box tree for how much: the effective sample is nearer the fire count
-than the event count.
+whole fires; resampling events understates it, because the effective sample is
+nearer the fire count than the event count.
 """
 from __future__ import annotations
 

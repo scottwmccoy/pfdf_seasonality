@@ -143,6 +143,9 @@ Which script writes which figure:
 
 ### `docs/`
 
+- `DECISIONS.md` — the decision log, kept here rather than in the public
+  repository since 2026-12-06
+- `reviews/` — the 2026-09-20 independent reviews and `TRIAGE.md`
 - `source_papers/` — the two source-inventory papers and their text
   extractions. **Both are in Zotero** and should be cited from there:
   Cavagnaro et al. 2025 = `D8EX7F9P` (McCoyLab), `KR5CUFHG` (My Library);

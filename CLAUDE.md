@@ -58,12 +58,20 @@ Figures and reports are siblings under `results/` on purpose, and there is
 exactly one of each directory. A second copy of a figure or report beside a
 manuscript goes stale the first time a script is re-run.
 
-**The manuscripts are in Box and are not in git, by decision** — see
-`DECISIONS.md`. So a session that edits only the draft or the abstract will
+**The manuscripts are in Box and are not in git, by decision** — see the
+decision log. So a session that edits only the draft or the abstract will
 leave `git status` clean here, and there will be nothing to commit. That is the
 expected outcome, not a missed step. Say so plainly rather than committing
 something unrelated to create the appearance of progress, and do not move the
 manuscripts into this repository without asking.
+
+**The decision log is in Box too: `docs/DECISIONS.md` in the Box tree.** It
+was in this repository until 2026-12-06 and was moved out because the
+repository is public and the log is a working notebook. Append new entries
+there. Do not recreate it here, and do not put other working notes (reviews,
+triage lists, talk plans, correspondence) in this repository; code comments and
+docstrings should carry what a user needs to run the code, without pointing at
+files a user of the public repository cannot see.
 
 ## Gotchas
 

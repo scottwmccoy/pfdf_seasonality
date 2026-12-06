@@ -20,7 +20,8 @@ corrected method — in which case:
 
 1. Confirm the new number is right, from the report and the code that made it.
 2. Update the pin here **and** every place the old number is quoted: the
-   manuscript draft, ``DECISIONS.md``, and the frozen AGU abstract's
+   manuscript draft, the decision log (Box ``docs/DECISIONS.md``), and the
+   frozen AGU abstract's
    "Numbers that could shift" section.
 3. Say in the commit message which number moved and why.
 
@@ -164,7 +165,7 @@ PINS: list[Pin] = [
     Pin("seasonality_product_evaluation_report.txt",
         "California winter-dominant share, 15-min product",
         r"15-min reanalysis, exceedance :\s+([\d.]+)%", 40.1, tol=0.05,
-        quoted_in="DECISIONS: outside the CONUS404 span, so not a duration variant"),
+        quoted_in="decision log: outside the CONUS404 span, so not a duration variant"),
 
     # ------------------- the talk's lead numbers (review_followups B5, B9, B10)
     # Added 2026-12-06 for the AGU talk, which leads with these rather than the
