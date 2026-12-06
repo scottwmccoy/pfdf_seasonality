@@ -166,6 +166,33 @@ PINS: list[Pin] = [
         r"15-min reanalysis, exceedance :\s+([\d.]+)%", 40.1, tol=0.05,
         quoted_in="DECISIONS: outside the CONUS404 span, so not a duration variant"),
 
+    # ------------------- the talk's lead numbers (review_followups B5, B9, B10)
+    # Added 2026-12-06 for the AGU talk, which leads with these rather than the
+    # bin-dependent ratio. Intervals resample fires, not events.
+    Pin("review_followups_report.txt", "binning-free decisive score, events",
+        r"amount climatology: (\d+)/\d+ = [\d.]+%", 69,
+        quoted_in="talk slide 10: '69 of 77'"),
+    Pin("review_followups_report.txt", "decisive subset, fire-cluster CI low",
+        r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)-\d+", 79, after="B9.",
+        quoted_in="talk slide 10: 'CI 79-97%'"),
+    Pin("review_followups_report.txt", "decisive subset, fire-cluster CI high",
+        r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+\d+-(\d+)", 97, after="B9.",
+        quoted_in="talk slide 10: 'CI 79-97%'"),
+    Pin("review_followups_report.txt", "summer regime binning-free score",
+        r"summer regime\s+\d+\s+\d+\s+([\d.]+)%", 86.7, tol=0.05, after="B9."),
+    Pin("review_followups_report.txt", "winter regime binning-free score",
+        r"winter regime\s+\d+\s+\d+\s+([\d.]+)%", 55.1, tol=0.05, after="B9.",
+        quoted_in="talk slide 11: the per-event vote is a coin flip"),
+    Pin("review_followups_report.txt", "winter regime M2 minus M1",
+        r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+([\d.]+)", 45.5,
+        tol=0.05, after="B9."),
+    Pin("review_followups_report.txt", "winter regime M2 minus M1, CI low",
+        r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+[\d.]+\s+\+([\d.]+) to",
+        18.7, tol=0.05, after="B9."),
+    Pin("review_followups_report.txt", "winter flows in the wet-season core",
+        r"Dec-Apr, the wet-season core\s+\d+\s+([\d.]+)%", 57.2, tol=0.05,
+        quoted_in="talk slide 11: '43% fall outside the wet season'"),
+
     # ------------------------------ CONUS404 as the second line of evidence
     Pin("conus404_hourly_analysis_report.txt", "decisive subset size (1-hour)",
         r"(\d+)/300 events where wettest season", 95),
@@ -326,3 +353,15 @@ def test_no_event_is_silently_survey_dated():
     assert len(dolan) <= 2, (
         f"Dolan has {len(dolan)} events; the segment inventory should sit on the "
         "2021-01-27 storm, not on its survey dates")
+
+
+def test_winter_regime_likelihood_favors_intensity_with_interval_clear_of_zero():
+    """The talk says the coast's flows outside the wet season follow intensity.
+
+    That rests on the winter regime's log-likelihood favoring intensity even
+    though the per-event vote there is a coin flip. If the fire-cluster interval
+    ever reaches zero, slide 11 overstates the case and has to change.
+    """
+    low = float(_extract(next(p for p in PINS if p.label == "winter regime M2 minus M1, CI low")))
+    assert low > 0, (f"winter-regime M2-M1 interval now reaches {low}; the coast no longer "
+                     "discriminates and slide 11 must say so")

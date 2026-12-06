@@ -44,7 +44,10 @@ def main():
                 edgecolor="0.3", linewidth=0.4,
                 label=f"{LABEL[s]}  (n={len(g)}, median {g.lag_days.median():.0f} d)")
     ax.axvspan(180, 300, color="0.55", alpha=0.18, zorder=0)
-    ax.annotate("the monsoon trough:\nonly 3% of summer-regime fires\nfall at 180-300 d",
+    # Computed: this annotation said "only 3%" as a literal while the data moved
+    # to 4%. Same bin edges as the ignition-lag report (181-300 d).
+    trough = 100 * first[first.regime == "JJA"].lag_days.between(181, 300).mean()
+    ax.annotate(f"the monsoon trough:\nonly {trough:.0f}% of summer-regime fires\nfall at 180-300 d",
                 xy=(240, 3.2), xytext=(430, 8.6), fontsize=8,
                 arrowprops=dict(arrowstyle="->", lw=0.8, color="0.3"))
     ax.set_xlabel("ignition → first debris flow (days)")

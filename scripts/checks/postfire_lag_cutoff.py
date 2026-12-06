@@ -273,8 +273,6 @@ def main() -> None:
         g = ev[ev.int_season == reg]
         a.hist(g.years_since_fire.clip(upper=5), bins=bins, alpha=.75,
                color=C[reg], label=f"{reg}-intense regime (n={len(g)})")
-    a.axvline(2, color="k", ls="--", lw=1.2)
-    a.text(2.05, a.get_ylim()[1] * .92, "2-yr window", fontsize=8)
     a.set_xlabel("years since ignition"); a.set_ylabel("events")
     a.set_title("a  lag distribution, by regime", loc="left", fontweight="bold")
     a.legend(fontsize=8, frameon=False)
@@ -282,16 +280,17 @@ def main() -> None:
     b = ax[0, 1]
     s = np.sort(lag.dropna())
     b.step(s, np.arange(1, len(s) + 1) / len(s) * 100, color="0.2", lw=1.6)
-    for c, col in [(1, "0.6"), (2, "k"), (3, "0.6"), (5, "0.6")]:
-        b.axvline(c, color=col, ls="--", lw=1.2 if c == 2 else .9)
-        b.text(c, 8, f" {100*(lag <= c).mean():.0f}%", fontsize=8, color=col)
+    # Reference marks only. No cutoff is applied (removed 2026-09-20), so no
+    # line is emphasized as the chosen one.
+    for c in (1, 2, 3, 5):
+        b.axvline(c, color="0.6", ls="--", lw=.9)
+        b.text(c, 8, f" {100*(lag <= c).mean():.0f}%", fontsize=8, color="0.45")
     b.set_xscale("log"); b.set_xlim(0.03, 30)
     b.set_xlabel("years since ignition (log)"); b.set_ylabel("cumulative % of events")
     b.set_title("b  cumulative capture", loc="left", fontweight="bold")
 
     c_ax = ax[1, 0]
     c_ax.bar(haz_x, haz_y, width=0.44, color="#009E73")
-    c_ax.axvline(2, color="k", ls="--", lw=1.2)
     c_ax.set_xlabel("years since ignition")
     c_ax.set_ylabel("events per 100 fires still observed")
     c_ax.set_title("c  exposure-corrected rate", loc="left", fontweight="bold")
@@ -301,7 +300,6 @@ def main() -> None:
     num["x"] = [float(s.split()[0]) for s in num.cutoff]
     d.plot(num.x, num.intense_pct, "o-", color="#009E73", label="in most-intense season")
     d.plot(num.x, num.wettest_pct, "s-", color="#CC79A7", label="in wettest season")
-    d.axvline(2, color="k", ls="--", lw=1.2)
     d.set_xscale("log"); d.set_ylim(0, 100)
     d.set_xlabel("cutoff (yr, log)"); d.set_ylabel("% of decisive subset")
     d.set_title("d  the result is insensitive to the cutoff", loc="left",

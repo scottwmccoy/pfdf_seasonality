@@ -95,7 +95,9 @@ def main():
     ax.set_xticks(xx); ax.set_xticklabels(labels)
     ax.set_ylim(0, 100)
     ax.set_ylabel("% of debris flows")
-    ax.set_title("c  Where the two disagree, intensity wins ~9:1", loc="left",
+    # No number in the title: it read "~9:1" for months after the data moved.
+    # The bars carry the percentages, computed.
+    ax.set_title("c  Where the two disagree, flows follow intensity", loc="left",
                  fontweight="bold", fontsize=9.5)
     ax.legend(fontsize=7.5, frameon=False, loc="upper right")
 

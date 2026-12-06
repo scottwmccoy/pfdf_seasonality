@@ -21,6 +21,7 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from pfdf_seasonality.cluster import fire_bootstrap, fire_ids  # noqa: E402
 from pfdf_seasonality.events import load_events  # noqa: E402
 from pfdf_seasonality.paths import PROCESSED  # noqa: E402
 from pfdf_seasonality.report import tee  # noqa: E402
@@ -212,6 +213,102 @@ def main() -> None:
         mean_doy, R, p = circular(sub.event_date.dt.dayofyear.to_numpy())
         print(f"  {reg}: n = {len(sub)}, R = {R:.2f}, Rayleigh p = {p:.1e}")
 
+    regime_tests(g)
+
+
+def regime_tests(g: pd.DataFrame) -> None:
+    """B9 and B10: the binning-free test split by regime, and the winter onset.
+
+    Added 2026-12-06 while planning the AGU talk. The pooled score hides that
+    the decisive subset is all summer-regime events (B2), so the test is run
+    inside each regime, with intervals that resample fires rather than events.
+    """
+    g = g[g.int60m_ok.fillna(False).astype(bool) & g.wet_ok.fillna(False).astype(bool)].copy()
+    g["fire"] = fire_ids(g.event_id, g.fire_key)
+    P = g[[f"int60m_p{m:02d}" for m in range(1, 13)]].to_numpy(float)
+    P = P / P.sum(axis=1, keepdims=True)
+    W = g[[f"wet_p{m:02d}" for m in range(1, 13)]].to_numpy(float)
+    W = W / W.sum(axis=1, keepdims=True)
+    mi = g.event_date.dt.month.to_numpy() - 1
+    r = np.arange(len(g))
+    pi, pw = P[r, mi], W[r, mi]
+    win = pi > pw
+    llr = np.log(pi) - np.log(pw)          # per-event log-likelihood gain, M2 - M1
+
+    # ---------------------------------------------------------------- B9
+    print("\n" + "-" * 76)
+    print("B9. The binning-free test inside each regime, fire-cluster intervals")
+    print("-" * 76)
+    print("  Score: share of events whose observed month the intensity climatology")
+    print("  gave more probability than the amount climatology. 50% = coin flip.\n")
+    fires = g.fire.to_numpy()
+    groups = [("summer regime", g.int60m_season.eq("JJA").to_numpy()),
+              ("  where wettest = most intense", (g.int60m_season.eq("JJA") & g.int60m_season.eq(g.wet_season)).to_numpy()),
+              ("winter regime", g.int60m_season.eq("DJF").to_numpy()),
+              ("decisive subset", g.int60m_season.ne(g.wet_season).to_numpy()),
+              ("every scored event", np.ones(len(g), bool))]
+    print(f"  {'group':<32}{'n':>5}{'fires':>7}{'score':>8}{'95% CI':>10}{'binom p':>10}{'M2-M1':>9}{'95% CI':>15}")
+    for lab, m in groups:
+        ix = np.flatnonzero(m)
+        k, n = int(win[ix].sum()), len(ix)
+        sb = fire_bootstrap(fires[ix], lambda j, v=win[ix]: v[j].mean())
+        lb = fire_bootstrap(fires[ix], lambda j, v=llr[ix]: v[j].sum())
+        print(f"  {lab:<32}{n:>5}{len(np.unique(fires[ix])):>7}{100*k/n:>7.1f}%"
+              f"{100*np.percentile(sb, 2.5):>5.0f}-{100*np.percentile(sb, 97.5):<4.0f}"
+              f"{stats.binomtest(k, n, 0.5).pvalue:>10.1e}{llr[ix].sum():>+9.1f}"
+              f"{np.percentile(lb, 2.5):>+8.1f} to {np.percentile(lb, 97.5):<+6.1f}")
+    print("\n  The vote (score) and the log-likelihood answer different questions. The")
+    print("  vote counts events; the likelihood weighs how badly each model missed. They")
+    print("  agree in summer. In winter the vote is a coin flip while the likelihood")
+    print("  still favors intensity, with an interval clear of zero: B10 shows why.")
+
+    # ---------------------------------------------------------------- B10
+    print("\n" + "-" * 76)
+    print("B10. Winter regime: the vote is a coin flip, so where is the likelihood gain?")
+    print("-" * 76)
+    print("  The year is cut into three windows that together cover every month, so")
+    print("  nothing here is a window chosen after looking. Each row compares the share")
+    print("  of winter-regime flows observed in that window with the share each")
+    print("  climatology expects, and gives that window's part of the log-likelihood.\n")
+    w = np.flatnonzero(g.int60m_season.eq("DJF").to_numpy())
+    gw, fw = g.iloc[w], fires[w]
+    mo_w = gw.event_date.dt.month.to_numpy()
+    print(f"  {len(gw)} winter-regime events from {len(np.unique(fw))} fires\n")
+    print(f"  {'window':<30}{'flows':>6}{'observed':>10}{'[fire CI]':>11}{'amount':>9}"
+          f"{'intensity':>11}{'M2-M1':>9}{'fires':>7}")
+    for lab, months in [("Oct-Nov, before the wet season", [10, 11]),
+                        ("Dec-Apr, the wet-season core", [12, 1, 2, 3, 4]),
+                        ("May-Sep, the dry season", [5, 6, 7, 8, 9])]:
+        obs = np.isin(mo_w, months)
+        cols = [m - 1 for m in months]
+        eA, eI = W[w][:, cols].sum(axis=1), P[w][:, cols].sum(axis=1)
+        bs = fire_bootstrap(fw, lambda j, v=obs: v[j].mean())
+        print(f"  {lab:<30}{obs.sum():>6}{100*obs.mean():>9.1f}%"
+              f"{'':>2}{100*np.percentile(bs, 2.5):>3.0f}-{100*np.percentile(bs, 97.5):<4.0f}"
+              f"{100*eA.mean():>8.1f}%{100*eI.mean():>10.1f}%{llr[w][obs].sum():>+9.1f}"
+              f"{len(np.unique(fw[obs])):>7}")
+    print(f"  {'whole year':<30}{len(gw):>6}{'':>32}{llr[w].sum():>+9.1f}")
+
+    print("\n  Sensitivity. Some dates fall on the 15th, which can mark a month-level")
+    print("  date; the test uses months only, but the gain is recomputed without them.")
+    prec = gw.date_precision.astype(str).to_numpy()
+    exact = np.flatnonzero((prec == "day") & (gw.event_date.dt.day.to_numpy() != 15))
+    lb = fire_bootstrap(fw[exact], lambda j, v=llr[w][exact]: v[j].sum())
+    print(f"  day-precision dates, none on the 15th (n={len(exact)}): M2-M1 = "
+          f"{llr[w][exact].sum():+.1f}, fire-cluster 95% CI {np.percentile(lb, 2.5):+.1f} "
+          f"to {np.percentile(lb, 97.5):+.1f}")
+    on = np.isin(mo_w[exact], [10, 11])
+    print(f"  Oct-Nov share on those dates: {100*on.mean():.1f}% observed against "
+          f"{100*W[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (amount) and "
+          f"{100*P[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (intensity)")
+
+    print("\n  Reading it: on the coast the two climatologies peak in the same months,")
+    print("  so the core of winter cannot tell them apart and the per-event vote in B9")
+    print("  is a coin flip. The difference is in the flows that fall OUTSIDE the wet")
+    print("  season, before it or in the dry summer, which the amount climatology says")
+    print("  should almost never happen and the intensity climatology expects. Compare")
+    print("  the observed column with the two expectations row by row. The window")
+    print("  split explains the regime's log-likelihood; it is not a separate test.")
 
 if __name__ == "__main__":
     with tee("review_followups_report.txt"):
