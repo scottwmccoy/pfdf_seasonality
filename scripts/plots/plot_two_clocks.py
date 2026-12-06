@@ -1,13 +1,13 @@
 """
-Figure: two candidate clocks at one site, and the debris flows (AGU talk,
-slide 4).
+Figure: two candidate clocks at one site, and the debris flows (AGU 2026
+talk).
 
 Picks the interior-West station where the wettest season and the season of
 annual-maximum 60-min rainfall differ and the most decisive events lie close
 by, then draws three monthly shares on one scale: precipitation amount,
 annual-maximum 60-min rainfall, and debris flows at fires within RADIUS_KM.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_two_clocks.py
+  python scripts/plots/plot_two_clocks.py
 """
 from __future__ import annotations
 

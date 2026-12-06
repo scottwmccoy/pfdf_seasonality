@@ -1,5 +1,6 @@
 """
-Figure: fires ignite in summer, burn for weeks, and the first debris flow comes later.
+Figure: fires ignite in summer, burn for weeks to months, and the first debris flow
+usually comes later.
 
 Two panels, sized for a 16:9 slide, from the analyzed events (one row per fire):
   a  per-fire timeline on a calendar axis (January of the ignition year through
@@ -21,7 +22,7 @@ containment, control and fire-out share one date more than CLOSURE_DAYS after
 ignition (Whittier 2017, Cranston 2018), the date marks the incident record being
 closed; such bars are dashed, as upper bounds, and never labeled.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_fire_timing.py
+  python scripts/plots/plot_fire_timing.py
 """
 from __future__ import annotations
 

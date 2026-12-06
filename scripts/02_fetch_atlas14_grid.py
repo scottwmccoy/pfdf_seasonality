@@ -7,7 +7,7 @@ grid) and map where it exists at all.
 
 Writes raw/atlas14_grid_<dur>_<step>.csv, resumable via the shared JSON cache.
 
-  /opt/anaconda3/envs/SciMAN/bin/python build_seasonality_grid.py 60m 0.5
+  python scripts/02_fetch_atlas14_grid.py 60m 0.5
 """
 from __future__ import annotations
 

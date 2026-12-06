@@ -2,7 +2,7 @@
 Map the seasonality of intense short-duration rainfall from Atlas 14 station
 annual maxima, for visual comparison with the CONUS404-derived maps.
 
-  /opt/anaconda3/envs/PointMan/bin/python plot_station_seasonality.py
+  python scripts/plots/plot_station_seasonality.py
 """
 from __future__ import annotations
 

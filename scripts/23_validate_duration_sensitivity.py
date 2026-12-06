@@ -17,7 +17,7 @@ a region spanning both the winter and monsoon regimes:
 If these agree, the duration substitution is immaterial for seasonality and the
 gridded result can be read as a short-duration intensity climatology.
 
-  /opt/anaconda3/envs/PointMan/bin/python validate_duration_sensitivity.py
+  python scripts/23_validate_duration_sensitivity.py
 """
 from __future__ import annotations
 

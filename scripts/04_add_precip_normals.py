@@ -9,7 +9,7 @@ Atlas 14 station ids are COOP ids ("04-0161" = COOP 040161), which map onto
 GHCN-Daily ids as USC00 + the 6-digit COOP id. Normals come from the NCEI bulk
 file `mly-prcp-normal-metric-30yr.csv` (units: tenths of mm).
 
-  /opt/anaconda3/envs/SciMAN/bin/python add_precip_normals.py
+  python scripts/04_add_precip_normals.py
 """
 from __future__ import annotations
 

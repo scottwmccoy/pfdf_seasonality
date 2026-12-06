@@ -1,5 +1,5 @@
 """
-Figure: one burn scar, two storms (AGU talk, slide 3, the motivation).
+Figure: one burn scar, two storms (AGU 2026 talk, the motivation).
 
 Values are taken from Thomas et al. (2023), "The Rainfall Intensity-Duration
 Control of Debris Flows After Wildfire", Geophysical Research Letters 50,
@@ -16,7 +16,7 @@ Fork Feather River Canyon, Dixie Fire, measured both storms:
 Outcomes are reported per storm, not per gauge, as the paper reports them.
 Not computed from this project's data; nothing here should be re-derived.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_literature_dixie.py
+  python scripts/plots/plot_literature_dixie.py
 """
 from __future__ import annotations
 

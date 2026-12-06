@@ -8,7 +8,7 @@ report rather than a stale review.
 
 Items keep the review's numbering (B1-B10).
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/checks/review_followups.py
+  python scripts/checks/review_followups.py
 """
 from __future__ import annotations
 

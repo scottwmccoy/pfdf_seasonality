@@ -28,7 +28,7 @@ One bias this does NOT fix: a fire enters the database only by producing at
 least one flow, so the earliest bins are inflated by selection. The correction
 handles right-censoring, which is what distorts the tail and hence the cutoff.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/checks/postfire_lag_cutoff.py
+  python scripts/checks/postfire_lag_cutoff.py
 """
 from __future__ import annotations
 

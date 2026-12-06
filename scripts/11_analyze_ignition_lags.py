@@ -29,7 +29,7 @@ conflicting inventory fire_start_date disagree by >30 d without a name match,
 the LATER ignition still preceding the flow wins (the most recent burn is what
 reset susceptibility); inventory dates fill unmatched events.
 
-  /opt/anaconda3/envs/PointMan/bin/python analyze_ignition_lags.py
+  python scripts/11_analyze_ignition_lags.py
 """
 from __future__ import annotations
 

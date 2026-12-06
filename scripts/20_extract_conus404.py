@@ -21,7 +21,7 @@ Source: HyTEST Open Storage Network pod, anonymous S3, no egress fees.
 
 Resumable: each water year is written separately and skipped if present.
 
-  /opt/anaconda3/envs/PointMan/bin/python extract_conus404.py
+  python scripts/20_extract_conus404.py
 """
 from __future__ import annotations
 

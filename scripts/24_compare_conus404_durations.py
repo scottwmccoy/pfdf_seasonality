@@ -23,10 +23,10 @@ season_of_most_exc_wettest_with1yr.png in the project root): threshold = the
 46th-largest of the 540 monthly maxima (mean one exceedance per year), count
 of exceedances per season, dominant season = argmax.
 
-  /opt/anaconda3/envs/PointMan/bin/python compare_conus404_durations.py
+  python scripts/24_compare_conus404_durations.py
 
-Outputs: compiled/conus404_duration_comparison_report.txt
-         compiled/conus404_duration_comparison.png
+Outputs: results/reports/conus404_duration_comparison_report.txt
+         results/figures/conus404_duration_comparison.png
 """
 from __future__ import annotations
 

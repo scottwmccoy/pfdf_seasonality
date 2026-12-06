@@ -1,7 +1,7 @@
 """
 Main figure for the gauge-only debris-flow seasonality result.
 
-  /opt/anaconda3/envs/PointMan/bin/python plot_pfdf_seasonality_story.py
+  python scripts/plots/plot_seasonality_story.py
 """
 from __future__ import annotations
 

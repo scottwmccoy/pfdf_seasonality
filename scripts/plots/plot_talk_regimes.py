@@ -1,5 +1,5 @@
 """
-Figure: the binning-free test in each rainfall regime (AGU talk, slides 10-11).
+Figure: the binning-free test in each rainfall regime (AGU 2026 talk).
 
   a  Interior West, where the wettest and most intense seasons differ: for each
      event, the probability each climatology gave the month the flow occurred.
@@ -10,7 +10,7 @@ Figure: the binning-free test in each rainfall regime (AGU talk, slides 10-11).
 
 Numbers match `review_followups_report.txt`, sections B5, B9 and B10.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_talk_regimes.py
+  python scripts/plots/plot_talk_regimes.py
 """
 from __future__ import annotations
 

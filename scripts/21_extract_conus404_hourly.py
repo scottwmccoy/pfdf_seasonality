@@ -19,7 +19,7 @@ month of the annual maximum. Resumable: finished tiles are skipped.
 Roughly 770 GB of reads over the full western US and 45 water years; free egress
 from the HyTEST OSN pod, ~2 hours at observed throughput.
 
-  /opt/anaconda3/envs/PointMan/bin/python extract_conus404_hourly.py
+  python scripts/21_extract_conus404_hourly.py
 """
 from __future__ import annotations
 

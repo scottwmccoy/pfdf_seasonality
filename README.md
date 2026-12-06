@@ -84,13 +84,82 @@ python scripts/12_predict_first_flow.py
 python scripts/plots/plot_seasonality_story.py
 ```
 
+## What each file is
+
+### `src/pfdf_seasonality/`
+
+| Module | What it is |
+|---|---|
+| `paths.py` | Every path in the project. Resolves `$PFDF_SEASONALITY_DATA`; `python -m pfdf_seasonality.paths` prints and checks them all |
+| `seasons.py` | `SEASONS`, `MONTH_TO_SEASON` and the shared numerics: `normalize`, `season_of`, `circular`, `circular_mean_doy`, `to_xy`, `doy_to_date`, `circ_diff_days` |
+| `events.py` | `load_events`: the compiled events scoped to the analyzed population (runoff-generated, dated after their fire) |
+| `cluster.py` | One identity per fire, and the fire-cluster bootstrap every interval uses |
+| `style.py` | Okabe-Ito palette, season colors, matplotlib defaults (`style.apply()`), western-US map framing |
+| `report.py` | `tee`: capture a script's console output to its report file |
+| `atlas14.py` | NOAA Atlas 14 client: the PFDS seasonality endpoint, and parsers for the station annual-maximum series (four file layouts across volumes) |
+
+### `scripts/`, in pipeline order
+
+| Script | Produces |
+|---|---|
+| `00_compile_inventory.py` | The compiled database: 320 fire-by-date events from 3,204 debris-flow records in 10 published sources |
+| `01_match_mtbs.py` | MTBS fire identity and ignition dates for each event (284 of the 302 events from 1984 on) |
+| `02_fetch_atlas14_grid.py` | A 0.5-degree probe of the Atlas 14 seasonality endpoint |
+| `03_build_station_seasonality.py` | Per-station seasonality of the 15-, 30- and 60-min annual maxima |
+| `04_add_precip_normals.py` | NCEI 1991-2020 monthly normals attached to stations |
+| `05_join_rainfall_seasonality.py` | Rainfall climatology at each event (IDW, k = 5, within 150 km) |
+| `06_fetch_event_durations.py` | Retained as a negative result: the endpoint serves no 24-hour or 10-day seasonality. Refuses to run |
+| `07_fetch_nifc_containment.py` | NIFC official containment dates, by IRWIN ID, for the fire-timing figure |
+| `10_analyze_seasonality.py` | **Core result**: uniform, amount and intensity models compared; regimes; the decisive subset |
+| `11_analyze_ignition_lags.py` | Fire-to-first-flow intervals and the seasonal clock |
+| `12_predict_first_flow.py` | First-flow forecast skill against a fitted constant-lag baseline |
+| `20_extract_conus404.py` | CONUS404 instantaneous rate. Hours of cloud reads |
+| `21_extract_conus404_hourly.py` | CONUS404 1-hour accumulation. About 770 GB of cloud reads |
+| `22_analyze_conus404.py` | The seasonality analysis repeated on CONUS404 |
+| `23_validate_duration_sensitivity.py` | One-tile test of rate against 1-hour accumulation |
+| `24_compare_conus404_durations.py` | Full-domain duration bracket (method superseded by `25_`) |
+| `25_evaluate_products.py` | Eight rainfall products compared: gauges, reanalysis and native 15-min |
+| `rerun_when_hourly_done.sh` | One-off watcher from the original extraction run, kept for reference |
+
+### `scripts/checks/`, standalone audits
+
+| Script | Asks |
+|---|---|
+| `record_comparability_map.py` | Are records from different inventories comparable? |
+| `date_basis_audit.py` | Which sources date a flow by its storm, and which by a later survey? |
+| `postfire_lag_cutoff.py` | Should the analysis stop some years after the fire? (No cutoff is applied) |
+| `review_followups.py` | The disclosures an independent review asked for, recomputed on the current sample, including the within-regime tests |
+| `damaging_event_seasonality.py` | Do damaging postfire events, an independent dataset, peak in the same seasons? |
+| `thomas2026_overlap.py` | What the Thomas et al. (2026) damage register adds, and why it is not merged |
+
+### `scripts/plots/`
+
+One script per figure, each writing to `results/figures/`: the main result
+(`plot_seasonality_story`), the climatology maps (`plot_station_seasonality`,
+`plot_atlas14_grid`), ignition lags (`plot_ignition_lags`), gauges against
+CONUS404 (`plot_gauge_vs_conus404`), and the figures made for the AGU 2026 talk
+(`plot_database_map`, `plot_two_clocks`, `plot_literature_dixie`,
+`plot_talk_regimes`, `plot_fire_timing`). `12_`, `24_`, `25_` and three of the
+checks draw their own.
+
+### `tests/`
+
+| File | Guards |
+|---|---|
+| `test_seasons.py` | The shared constants and helpers, including the 365.0-day pin on `circular_mean_doy` |
+| `test_paths.py` | The layout: fails if a script computes a path from its own location or redefines a shared constant |
+| `test_headline_numbers.py` | Every number quoted in the abstract and the manuscript, parsed from the reports: 43 pins, plus tests that would catch a semantic inversion even if a pin were updated |
+
+The 19 code-level tests run anywhere. The headline-number tests skip, rather
+than fail, when the data tree is unavailable.
+
 ## Data sources
 
 NOAA Atlas 14 station annual-maximum series (15/30/60-min) and the PFDS
 seasonality endpoint; NOAA NCEI 1991-2020 monthly normals; MTBS burn
 perimeters and ignition dates; CONUS404 via the HyTEST OSN pod; published
 debris-flow inventories (see `NOTICE.md`). Attribution and terms are in
-`NOTICE.md`; `RESOURCE_MAP.md` says what every file is.
+`NOTICE.md`.
 
 ## License
 

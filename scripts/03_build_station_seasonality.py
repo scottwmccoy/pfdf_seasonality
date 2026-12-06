@@ -20,7 +20,7 @@ For each station and duration (15m / 30m / 60m) this computes:
   * seasonality_class  DJF / MAM / JJA / SON / bimodal (see THRESHOLDS below)
 
 Run:
-  /opt/anaconda3/envs/SciMAN/bin/python build_station_seasonality.py
+  python scripts/03_build_station_seasonality.py
 """
 from __future__ import annotations
 

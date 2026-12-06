@@ -26,7 +26,7 @@ Full citations, verified against each DOI's ScienceBase landing page, are in
 SOURCE_META below. Do not take them from a citing paper's reference list.
 
 Run:
-  /opt/anaconda3/envs/PointMan/bin/python compile_pfdf_occurrence.py
+  python scripts/00_compile_inventory.py
 """
 
 from __future__ import annotations

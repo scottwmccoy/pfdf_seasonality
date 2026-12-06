@@ -26,7 +26,7 @@ for records whose fire name does not match anything we hold.
 
   python scripts/checks/thomas2026_overlap.py
 
-Writes compiled/thomas2026_overlap_report.txt and a candidate table of the
+Writes results/reports/thomas2026_overlap_report.txt and a candidate table of the
 fire x date pairs that are unique to this source.
 """
 from __future__ import annotations

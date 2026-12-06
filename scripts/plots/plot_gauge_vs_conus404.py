@@ -1,7 +1,7 @@
 """
 Gauges vs CONUS404, side by side — do the two independent lines tell the same story?
 
-  /opt/anaconda3/envs/PointMan/bin/python plot_gauge_vs_conus404.py
+  python scripts/plots/plot_gauge_vs_conus404.py
 """
 from __future__ import annotations
 

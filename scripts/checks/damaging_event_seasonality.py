@@ -20,7 +20,7 @@ therefore made WITHIN a rainfall regime, so geography is held fixed.
 
   python scripts/checks/damaging_event_seasonality.py
 
-Writes compiled/damaging_event_seasonality_report.txt and a figure.
+Writes results/reports/damaging_event_seasonality_report.txt and a figure.
 """
 from __future__ import annotations
 

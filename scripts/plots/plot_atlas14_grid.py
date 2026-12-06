@@ -6,7 +6,7 @@ The point of the left panel is to show the product's *actual* spatial
 resolution: it is piecewise-constant over regional-frequency sub-regions, so
 "classify a pixel" really means "classify a sub-region".
 
-  /opt/anaconda3/envs/PointMan/bin/python plot_atlas14_grid.py
+  python scripts/plots/plot_atlas14_grid.py
 """
 from __future__ import annotations
 

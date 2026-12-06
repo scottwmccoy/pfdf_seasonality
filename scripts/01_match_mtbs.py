@@ -18,7 +18,7 @@ Matching rule, per event:
 Pre-1984 fires and fires below the MTBS size threshold cannot match; the lag
 analysis falls back to the inventory fire_start_date for those events.
 
-  /opt/anaconda3/envs/PointMan/bin/python match_mtbs_ignitions.py
+  python scripts/01_match_mtbs.py
 """
 from __future__ import annotations
 

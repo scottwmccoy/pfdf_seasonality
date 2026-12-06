@@ -13,16 +13,16 @@ coverage, and whether they are observations or a model:
   C404-rate    CONUS404 RAINNCVMAX, instantaneous rate, 4 km, full coverage
   C404-1hour   CONUS404 PREC_ACC_NC, 1-hour accumulation, 4 km, full coverage
   R15-exc1yr   15-min reanalysis, season with most exceedances of the local
-               1-yr I15 level, ~500 m raster, full coverage   (Dave's TIFs)
+               1-yr I15 level, ~500 m raster, full coverage   (Cavagnaro et al.)
   R15-exc24    same, but exceedances of a fixed 24 mm/h threshold
 
 This script answers two questions with the same machinery:
 
   1. Does the native 15-minute product actually differ from the 1-hour and
-     instantaneous-rate products we already have? Yesterday's
-     `compare_conus404_durations.py` inferred the answer by BRACKETING 15 min
-     between those two. Dave's rasters let us measure it directly, and test
-     whether the bracket logic held.
+     instantaneous-rate products we already have?
+     `24_compare_conus404_durations.py` inferred the answer by BRACKETING 15 min
+     between those two. The native 15-min rasters (D. Cavagnaro) let us
+     measure it directly, and test whether the bracket logic held.
 
   2. Is any reanalysis product worth its cost relative to the gauge-based
      Atlas 14 metrics? The decisive test is not agreement between products,
@@ -34,10 +34,10 @@ Note on periods: the 15-min rasters cover 1980-2021; CONUS404 here is
 Nothing is period-matched, and that is a real (small) caveat on every
 cross-product comparison below.
 
-  /opt/anaconda3/envs/PointMan/bin/python evaluate_seasonality_products.py
+  python scripts/25_evaluate_products.py
 
-Outputs: compiled/seasonality_product_evaluation_report.txt
-         compiled/seasonality_product_evaluation.png
+Outputs: results/reports/seasonality_product_evaluation_report.txt
+         results/figures/seasonality_product_evaluation.png
 """
 from __future__ import annotations
 
@@ -186,7 +186,7 @@ def grid_section():
     a, n = agreement(d15, dom_rate, land)
     say(f"  15-min vs CONUS404 rate   : {a:5.1f}% same dominant season (n={n:,})")
     a, n = agreement(dom_rate, dom_hour, land)
-    say(f"  rate   vs 1-hour          : {a:5.1f}%  (yesterday's bracket width)")
+    say(f"  rate   vs 1-hour          : {a:5.1f}%  (the 24_ bracket width)")
     say()
     say("  15-min vs 1-hour, by season:")
     say(confusion(d15, dom_hour, rowname="15min", colname="1hour").to_string())
@@ -194,7 +194,7 @@ def grid_section():
     # --- the bracket test
     say()
     say("-" * 74)
-    say("  BRACKET TEST: yesterday's claim was that where rate and 1-hour agree,")
+    say("  BRACKET TEST: the 24_ claim was that where rate and 1-hour agree,")
     say("  the 15-min answer is pinned to that value.")
     say("-" * 74)
     same_bracket = ok & (dom_rate == dom_hour)
@@ -215,13 +215,13 @@ def grid_section():
     say(f"  15-min wettest vs CONUS404 wettest season        : {a:.1f}% (n={n:,})")
 
     # --- CONTROL: is the gap duration, or is it the metric?
-    # Dave's rasters count EXCEEDANCES of a local 1-yr level; ours take the
-    # MONTH OF THE ANNUAL MAXIMUM. Recompute ours on Dave's metric so the only
+    # The 15-min rasters count EXCEEDANCES of a local 1-yr level; ours take the
+    # MONTH OF THE ANNUAL MAXIMUM. Recompute ours on the raster metric so the only
     # remaining difference is the duration.
     say()
     say("-" * 74)
     say("  CONTROL: duration effect or metric effect?")
-    say("  Dave's rasters count exceedances of the local 1-yr level; the")
+    say("  The 15-min rasters count exceedances of the local 1-yr level; the")
     say("  comparisons above used our month-of-annual-max season. Recomputing")
     say("  ours as exceedance counts isolates duration from metric:")
     say("-" * 74)
@@ -520,7 +520,7 @@ def make_figure(G, gauge_tab, cres):
     fig = plt.figure(figsize=(13.6, 9.0))
     gs = fig.add_gridspec(2, 3, height_ratios=[1, 0.92], hspace=0.20, wspace=0.36)
 
-    cat(fig.add_subplot(gs[0, 0]), G["d15"], "a  15-min reanalysis (Dave)")
+    cat(fig.add_subplot(gs[0, 0]), G["d15"], "a  15-min reanalysis (Cavagnaro)")
     cat(fig.add_subplot(gs[0, 1]), G["dom_hour"], "b  CONUS404 1-hour")
     cat(fig.add_subplot(gs[0, 2]), G["dom_rate"], "c  CONUS404 instantaneous rate")
 

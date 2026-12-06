@@ -17,7 +17,7 @@ Writes, under ``data/raw/nifc/``:
 
 Raw inputs are never rewritten by analysis code; rerun this script to refresh.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/07_fetch_nifc_containment.py
+  python scripts/07_fetch_nifc_containment.py
 """
 from __future__ import annotations
 

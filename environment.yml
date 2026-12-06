@@ -4,10 +4,10 @@
 #   conda activate pfdf_seasonality_env
 #
 # The env is named for the repository with an `_env` suffix, so it is obvious
-# which is the checkout and which is the interpreter. Run it by absolute path
-# in scripts and agents:
+# which is the checkout and which is the interpreter. Activate it, or call its
+# interpreter by absolute path from scripts and agents:
 #
-#   /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/10_analyze_seasonality.py
+#   python scripts/10_analyze_seasonality.py
 #
 # conda-forge only, with strict channel priority. Versions are pinned to
 # major.minor at the values the published results were produced with, because

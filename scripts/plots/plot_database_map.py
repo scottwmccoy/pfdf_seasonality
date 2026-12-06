@@ -1,13 +1,13 @@
 """
 Figure: the analyzed events on a hillshade, colored by rainfall regime (AGU
-talk, slide 5).
+2026 talk).
 
 Regime is the season of annual-maximum 60-min rainfall at the event, from the
 Atlas 14 station climatology. Grey events have no regime: Oregon and Washington
 lie outside Atlas 14, the eight events with year-only placeholder dates are not
 scored, and one site is autumn-intense.
 
-  /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_database_map.py
+  python scripts/plots/plot_database_map.py
 """
 from __future__ import annotations
 

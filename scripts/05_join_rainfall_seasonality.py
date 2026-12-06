@@ -11,7 +11,7 @@ debris-flow event, from two independent angles:
 Then compares the month the debris flow actually happened against the month
 distribution of intense short-duration rainfall at that location.
 
-  /opt/anaconda3/envs/PointMan/bin/python join_pfdf_rainfall_seasonality.py
+  python scripts/05_join_rainfall_seasonality.py
 """
 from __future__ import annotations
 

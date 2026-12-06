@@ -18,7 +18,7 @@ location, each a 12-vector of probabilities interpolated from nearby gauges:
 Scored by total log-likelihood of the observed debris-flow months. The decisive
 subset is the events where M1 and M2 disagree about the leading season.
 
-  /opt/anaconda3/envs/PointMan/bin/python analyze_pfdf_seasonality.py
+  python scripts/10_analyze_seasonality.py
 """
 from __future__ import annotations
 

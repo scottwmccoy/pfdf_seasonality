@@ -1,14 +1,14 @@
 """
 Figure: the ignition-to-first-flow interval is set by the intense-rainfall clock.
 
-Four panels from compiled/pfdf_events_ignition_lags.csv (MTBS ignition dates):
+Four panels from data/processed/seasonality/pfdf_events_ignition_lags.csv (MTBS ignition dates):
   a  first-flow-per-fire lag histograms, winter vs summer regime — the summer
      regime is bimodal with an empty 180-300 d trough; winter is tight
   b  ignition day-of-year vs lag, with the first-opportunity clock curves
   c  intense seasons skipped before the first flow, by regime
   d  summer regime: share of burns catching their first monsoon, by ignition month
 
-  /opt/anaconda3/envs/PointMan/bin/python plot_ignition_lags.py
+  python scripts/plots/plot_ignition_lags.py
 """
 from __future__ import annotations
 

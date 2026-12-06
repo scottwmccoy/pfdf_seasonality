@@ -20,9 +20,8 @@ corrected method — in which case:
 
 1. Confirm the new number is right, from the report and the code that made it.
 2. Update the pin here **and** every place the old number is quoted: the
-   manuscript draft, the decision log (Box ``docs/DECISIONS.md``), and the
-   frozen AGU abstract's
-   "Numbers that could shift" section.
+   manuscript draft, the frozen AGU abstract's "Numbers that could shift"
+   section, and the project notes kept with the data.
 3. Say in the commit message which number moved and why.
 
 Skipped, not failed, when the Box tree is unavailable — a fresh clone on
@@ -172,18 +171,18 @@ PINS: list[Pin] = [
     # bin-dependent ratio. Intervals resample fires, not events.
     Pin("review_followups_report.txt", "binning-free decisive score, events",
         r"amount climatology: (\d+)/\d+ = [\d.]+%", 69,
-        quoted_in="talk slide 10: '69 of 77'"),
+        quoted_in="AGU talk, interior West: '69 of 77'"),
     Pin("review_followups_report.txt", "decisive subset, fire-cluster CI low",
         r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)-\d+", 79, after="B9.",
-        quoted_in="talk slide 10: 'CI 79-97%'"),
+        quoted_in="AGU talk, interior West: 'CI 79-97%'"),
     Pin("review_followups_report.txt", "decisive subset, fire-cluster CI high",
         r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+\d+-(\d+)", 97, after="B9.",
-        quoted_in="talk slide 10: 'CI 79-97%'"),
+        quoted_in="AGU talk, interior West: 'CI 79-97%'"),
     Pin("review_followups_report.txt", "summer regime binning-free score",
         r"summer regime\s+\d+\s+\d+\s+([\d.]+)%", 86.7, tol=0.05, after="B9."),
     Pin("review_followups_report.txt", "winter regime binning-free score",
         r"winter regime\s+\d+\s+\d+\s+([\d.]+)%", 55.1, tol=0.05, after="B9.",
-        quoted_in="talk slide 11: the per-event vote is a coin flip"),
+        quoted_in="AGU talk, coast: the per-event vote is a coin flip"),
     Pin("review_followups_report.txt", "winter regime M2 minus M1",
         r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+([\d.]+)", 45.5,
         tol=0.05, after="B9."),
@@ -192,7 +191,7 @@ PINS: list[Pin] = [
         18.7, tol=0.05, after="B9."),
     Pin("review_followups_report.txt", "winter flows in the wet-season core",
         r"Dec-Apr, the wet-season core\s+\d+\s+([\d.]+)%", 57.2, tol=0.05,
-        quoted_in="talk slide 11: '43% fall outside the wet season'"),
+        quoted_in="AGU talk, coast: '43% fall outside the wet season'"),
 
     # ------------------------------ CONUS404 as the second line of evidence
     Pin("conus404_hourly_analysis_report.txt", "decisive subset size (1-hour)",
@@ -361,8 +360,8 @@ def test_winter_regime_likelihood_favors_intensity_with_interval_clear_of_zero()
 
     That rests on the winter regime's log-likelihood favoring intensity even
     though the per-event vote there is a coin flip. If the fire-cluster interval
-    ever reaches zero, slide 11 overstates the case and has to change.
+    ever reaches zero, the talk's coast claim overstates the case and has to change.
     """
     low = float(_extract(next(p for p in PINS if p.label == "winter regime M2 minus M1, CI low")))
     assert low > 0, (f"winter-regime M2-M1 interval now reaches {low}; the coast no longer "
-                     "discriminates and slide 11 must say so")
+                     "discriminates and the coast claim must say so")

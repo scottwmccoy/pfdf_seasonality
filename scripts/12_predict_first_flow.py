@@ -24,7 +24,7 @@ Predictions evaluated (first flow per fire):
 All forecasts are CONDITIONAL on a debris flow occurring: this predicts when,
 not whether.
 
-  /opt/anaconda3/envs/PointMan/bin/python predict_first_flow.py
+  python scripts/12_predict_first_flow.py
 """
 from __future__ import annotations
 

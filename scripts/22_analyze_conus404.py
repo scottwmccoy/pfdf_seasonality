@@ -16,7 +16,7 @@ It also does the thing the gauge analysis alone cannot: compare CONUS404 against
 the Atlas 14 gauges *at the same points*, which is the real test of whether the
 modelled and observed stories agree.
 
-  /opt/anaconda3/envs/PointMan/bin/python analyze_conus404_seasonality.py
+  python scripts/22_analyze_conus404.py
 """
 from __future__ import annotations
 
