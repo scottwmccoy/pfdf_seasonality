@@ -119,7 +119,6 @@ python scripts/plots/plot_seasonality_story.py
 | `23_validate_duration_sensitivity.py` | One-tile test of rate against 1-hour accumulation |
 | `24_compare_conus404_durations.py` | Full-domain duration bracket (method superseded by `25_`) |
 | `25_evaluate_products.py` | Eight rainfall products compared: gauges, reanalysis and native 15-min |
-| `rerun_when_hourly_done.sh` | One-off watcher from the original extraction run, kept for reference |
 
 ### `scripts/checks/`, standalone audits
 
