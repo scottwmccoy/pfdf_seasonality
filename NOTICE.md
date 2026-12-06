@@ -10,7 +10,7 @@ The compiled database is derived from published inventories. It is a
 compilation, not original observation, and the source teams should be credited
 in any product that uses it.
 
-| Source | Reference | Licence | Redistributable? |
+| Source | Reference | License | Redistributable? |
 |---|---|---|---|
 | USGS ScienceBase postfire debris-flow inventories (`sciencebase_*`) | Various USGS data releases | Public domain, US Government works | Yes |
 | Oakley et al. (2025), *Int. J. Wildland Fire* | doi:10.1071/WF25136 — supplemental material A, 25-year California database | **CC BY-NC-ND 4.0** | **No — see below** |
@@ -20,7 +20,7 @@ in any product that uses it.
 2026-09-20. Oakley et al. is CC BY-**ND**: NoDerivatives, which prohibits
 distributing adaptations, and a standardized, de-duplicated, re-keyed merge of
 that database is an adaptation. It touches 97 of the 320 compiled events, 36 of
-which exist only through it. The Cavagnaro figshare licence could not be
+which exist only through it. The Cavagnaro figshare license could not be
 confirmed and contributes a further 389 records and 66 events.
 
 Only the licensors can waive ND. Releasing the full compilation therefore needs
@@ -52,6 +52,11 @@ written, not after.
 
 - **MTBS** (Monitoring Trends in Burn Severity), USGS/USFS national burned-area
   perimeters with ignition dates. Public domain.
+- **NIFC WFIGS incident records** (Wildland Fire Interagency Geospatial
+  Services, `WFIGS_Incident_Locations`), federal interagency incident data
+  published on NIFC's open-data site. Used only for containment dates, joined by
+  IRWIN ID (`scripts/07_fetch_nifc_containment.py`); the raw response stays in
+  the Box tree. Terms not separately verified beyond the open publication.
 
 ## Boundaries
 

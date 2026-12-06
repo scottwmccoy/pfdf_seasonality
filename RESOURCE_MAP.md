@@ -26,6 +26,7 @@ What every file in both trees is. Updated 2026-09-20, at the reorganization.
 | `04_add_precip_normals.py` | NCEI 1991-2020 monthly normals attached to stations |
 | `05_join_rainfall_seasonality.py` | Rainfall climatology joined to each event (IDW, k=5, <=150 km) |
 | `06_fetch_event_durations.py` | Endpoint seasonality at event locations |
+| `07_fetch_nifc_containment.py` | NIFC official containment dates for the 57 analyzed fires with an IRWIN ID (56 returned, 52 with containment). Feeds `plots/plot_fire_timing.py` only |
 | `10_analyze_seasonality.py` | **Core result**: M0/M1/M2 comparison, regimes, decisive subset, robustness |
 | `11_analyze_ignition_lags.py` | Fire-to-first-flow intervals, the seasonal clock, skipped-season counts |
 | `12_predict_first_flow.py` | A priori forecast skill against a fitted constant-lag baseline |
@@ -58,7 +59,7 @@ fails exactly the pins that depend on it.
 It **skips**, rather than fails, when the Box tree is unavailable, so a fresh
 clone on another machine still runs the 19 code-level tests.
 
-A failure there is not a licence to edit the expected value; the file's
+A failure there is not a license to edit the expected value; the file's
 docstring carries the update protocol.
 
 Nothing generated is committed here — see the Box tree below.

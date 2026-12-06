@@ -14,7 +14,7 @@ This is the cheap durable version of the byte-for-byte diff used during the
 
 Updating a pin
 --------------
-A failure here is **not** a licence to edit the expected value. Either the
+A failure here is **not** a license to edit the expected value. Either the
 change is a bug, or it is a deliberate result change — new inventory data, a
 corrected method — in which case:
 

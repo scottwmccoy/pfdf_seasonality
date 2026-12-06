@@ -99,7 +99,7 @@ shared dict rather than redefining it. Keep it that way.
   quarter-day shift during the reorganization, and the only legitimate
   differences are the absolute paths in "wrote ..." lines.
 
-  A pin failing is **not** a licence to edit the expected value. Either it is a
+  A pin failing is **not** a license to edit the expected value. Either it is a
   bug, or it is a deliberate result change — in which case update the pin *and*
   every place the number is quoted, and say in the commit which number moved
   and why.

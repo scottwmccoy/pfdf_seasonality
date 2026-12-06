@@ -8,9 +8,18 @@ Two panels, sized for a 16:9 slide, from the analyzed events (one row per fire):
      ignition day of year, colored by rainfall regime
   b  ignition month by regime, and the distribution of burn duration
 
-Ignition: the MTBS ignition date, else the inventory's own start date. Containment:
-most common DateFireContained among the fire's literature records, ties to the
-earliest (MTBS holds none).
+Ignition: the MTBS ignition date, else the inventory's own start date.
+
+Containment (MTBS holds none): NIFC's official ContainmentDateTime, joined by the
+fire's IRWIN ID (fetched by `scripts/07_fetch_nifc_containment.py`; 2014 onward),
+else the most common DateFireContained among the fire's literature records, ties
+to the earliest. On the 14 fires both cover, 10 agree within a day. NIFC dates
+are UTC, so a date can sit one day off local time; that is invisible at this scale.
+
+An official containment is administrative and can lag the active burn. Where
+containment, control and fire-out share one date more than CLOSURE_DAYS after
+ignition (Whittier 2017, Cranston 2018), the date marks the incident record being
+closed; such bars are dashed, as upper bounds, and never labeled.
 
   /opt/anaconda3/envs/pfdf_seasonality_env/bin/python scripts/plots/plot_fire_timing.py
 """
@@ -19,7 +28,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from pfdf_seasonality.paths import FIGURES, INVENTORIES, PROCESSED
+from pfdf_seasonality.paths import FIGURES, INVENTORIES, PROCESSED, RAW
 from pfdf_seasonality import style
 from pfdf_seasonality.cluster import fire_ids
 from pfdf_seasonality.events import load_events
@@ -31,6 +40,21 @@ NAME = {"DJF": "winter-intense rain", "JJA": "summer-intense rain", "other": "no
 MONTHS = list("JFMAMJJASOND")
 MAX_BURN_DAYS = 365
 AXIS_END = 730  # days from 1 Jan of the ignition year (through the next December)
+CLOSURE_DAYS = 60
+NIFC_CSV = RAW / "nifc" / "wfigs_incidents_analysis_fires.csv"
+
+
+def nifc_containment() -> pd.DataFrame:
+    """Official containment per MTBS fire, and whether it is a record-closure date."""
+    d = pd.read_csv(NIFC_CSV)
+    for c in ("ContainmentDateTime", "ControlDateTime", "FireOutDateTime"):
+        d[c] = pd.to_datetime(d[c], utc=True).dt.tz_convert(None).dt.normalize()
+    d["ig"] = pd.to_datetime(d.ig_date)
+    d["closure"] = ((d.ContainmentDateTime == d.ControlDateTime)
+                    & (d.ContainmentDateTime == d.FireOutDateTime)
+                    & ((d.ContainmentDateTime - d.ig).dt.days > CLOSURE_DAYS))
+    d = d.dropna(subset=["ContainmentDateTime"]).drop_duplicates("mtbs_event_id")
+    return d.set_index("mtbs_event_id")[["ContainmentDateTime", "closure"]]
 
 
 def build_fires() -> pd.DataFrame:
@@ -63,19 +87,30 @@ def build_fires() -> pd.DataFrame:
 
     first = ev.groupby("fire_id").first()  # earliest event per fire
     fires = pd.DataFrame({
-        "name": first.fire_name.fillna("unnamed"),
+        # display only: the inventory spells it "Hemits Peak"
+        "name": first.fire_name.fillna("unnamed").str.replace("Hemits", "Hermits", regex=False),
         "ign": ev.groupby("fire_id").ign.min(),
         "has_mtbs": ev.groupby("fire_id").mtbs_ig.min().notna(),
         "first_flow": first.event_date,
         "regime": first.int60m_season.where(first.int60m_season.isin(["DJF", "JJA"]), "other"),
     })
-    fires["cont"] = cont.reindex(fires.index)
+    nifc = nifc_containment().reindex(fires.index)
+    lit_cont = cont.reindex(fires.index)
+    both = nifc.ContainmentDateTime.notna() & lit_cont.notna()
+    agree = ((nifc.ContainmentDateTime - lit_cont).dt.days.abs() <= 1)[both]
+    print(f"containment in both NIFC and literature: {int(both.sum())}; "
+          f"agree within 1 d: {int(agree.sum())}")
+    fires["cont"] = nifc.ContainmentDateTime.fillna(lit_cont)
+    fires["cont_src"] = np.where(nifc.ContainmentDateTime.notna(), "NIFC",
+                                 np.where(lit_cont.notna(), "literature", ""))
+    fires["closure"] = nifc.closure.eq(True)
     fires = fires.dropna(subset=["ign"])
     # A containment before ignition, or more than a year after it, is a date
     # mismatch between sources (e.g. a 1944 ignition matched to a later record), not a burn.
     bad = (fires.cont < fires.ign) | ((fires.cont - fires.ign).dt.days > MAX_BURN_DAYS)
     print(f"containment dates rejected as implausible (<0 or >{MAX_BURN_DAYS} d): {int(bad.sum())}")
     fires.loc[bad, "cont"] = pd.NaT
+    fires.loc[bad, "cont_src"] = ""
     fires["duration"] = (fires.cont - fires.ign).dt.days
     fires["ign_doy"] = fires.ign.dt.dayofyear
     jan1 = pd.to_datetime(fires.ign.dt.year.astype(str) + "-01-01")
@@ -89,11 +124,15 @@ def summarize(f: pd.DataFrame) -> None:
     k = f.dropna(subset=["duration"])
     q = k.duration.quantile([.25, .5, .75])
     print(f"fires: {len(f)}; with MTBS ignition date: {int(f.has_mtbs.sum())}; "
-          f"with containment date: {len(k)}")
+          f"with containment date: {len(k)} "
+          f"({(k.cont_src == 'NIFC').sum()} NIFC, {(k.cont_src == 'literature').sum()} literature)")
+    print("record-closure containment (dashed, upper bound):",
+          ", ".join(f"{r['name']} {r.duration:.0f} d" for _, r in k[k.closure].iterrows()) or "none")
     print(f"burn duration (d): median {q[.5]:.0f}, IQR {q[.25]:.0f}-{q[.75]:.0f}")
     print("ten longest burns:")
     for _, r in k.nlargest(10, "duration").iterrows():
-        print(f"  {r['name']} ({r.ign:%Y-%m-%d}): {r.duration:.0f} d")
+        print(f"  {r['name']} ({r.ign:%Y-%m-%d}): {r.duration:.0f} d [{r.cont_src}"
+              f"{', record closure' if r.closure else ''}]")
     print("ignition month by regime:")
     print(pd.crosstab(f.ign.dt.month, f.regime).to_string())
     print(f"median gap, ignition -> first flow: {(f.first_flow - f.ign).dt.days.median():.0f} d (all fires)")
@@ -121,14 +160,15 @@ def main():
     ax = fig.add_subplot(gs[:, 0])
     axm = fig.add_subplot(gs[0, 1])
     axd = fig.add_subplot(gs[1, 1])
-    fig.suptitle("Fires burn for weeks; the first debris flow comes later still",
+    fig.suptitle("Fires burn for weeks to months; the first debris flow usually comes later",
                  fontsize=26, fontweight="bold", x=0.06, ha="left", y=0.965)
 
     y = np.arange(len(f))
     for i, r in f.iterrows():
         c = C[r.regime]
         if pd.notna(r.t_cont):
-            ax.plot([r.t_ign, r.t_cont], [i, i], color=c, lw=2.2, alpha=0.9, solid_capstyle="butt")
+            ax.plot([r.t_ign, r.t_cont], [i, i], color=c, lw=2.2, alpha=0.9, solid_capstyle="butt",
+                    ls=(0, (2, 1.5)) if r.closure else "-")
         else:
             ax.plot(r.t_ign, i, "o", ms=3.5, mfc="none", mec=c, mew=0.8)
     inx = f.t_flow <= AXIS_END
@@ -136,9 +176,16 @@ def main():
                edgecolors="k", linewidths=0.4, zorder=3)
     ax.scatter(np.full((~inx).sum(), AXIS_END - 3), y[~inx], s=22, marker=">",
                c=[C[r] for r in f.regime[~inx]], edgecolors="k", linewidths=0.4, zorder=3)
-    for i, r in k[k["name"] != "unnamed"].nlargest(5, "duration").iterrows():
-        ax.annotate(f"{r['name']} ({r.duration:.0f} d)", (r.t_cont, i), xytext=(6, 0),
-                    textcoords="offset points", fontsize=14, va="center",
+    named = k[(k["name"] != "unnamed") & ~k.closure]
+    lab = named.nlargest(5, "duration")
+    lab = pd.concat([lab, named[named["name"].str.upper() == "DIXIE"]]).drop_duplicates()
+    last = -99
+    for i, r in lab.sort_index().iterrows():
+        # labels on rows this close would overlap; lift the upper one
+        dy = 9 if i - last < 5 else 0
+        last = i
+        ax.annotate(f"{r['name'].split('/')[0]} ({r.duration:.0f} d)", (r.t_cont, i),
+                    xytext=(6, dy), textcoords="offset points", fontsize=14, va="center",
                     bbox=dict(fc="white", ec="none", alpha=0.85, pad=1))
     starts = pd.to_datetime(["2001-01-01", "2001-02-01", "2001-03-01", "2001-04-01", "2001-05-01",
                              "2001-06-01", "2001-07-01", "2001-08-01", "2001-09-01", "2001-10-01",
@@ -159,6 +206,9 @@ def main():
     ax.set_title("a  Burn (bar) and first debris flow (dot)", loc="left", fontsize=17)
     h = [plt.Line2D([], [], color=C[s], lw=4, label=NAME[s]) for s in ("JJA", "DJF", "other")]
     h.append(plt.Line2D([], [], ls="", marker="o", mfc="none", mec="0.3", label=f"containment unknown ({len(f) - len(k)})"))
+    if k.closure.any():
+        h.append(plt.Line2D([], [], color="0.3", lw=2.2, ls=(0, (2, 1.5)),
+                            label=f"record closure, upper bound ({int(k.closure.sum())})"))
     ax.legend(handles=h, loc="lower right", fontsize=14, frameon=True, framealpha=0.95)
 
     # (b) ignition month by regime
@@ -177,7 +227,6 @@ def main():
     # (c) burn duration
     bins = np.array([0, 7, 14, 30, 60, 90, 180, 365, 1000])
     labs = ["<1w", "1-2w", "2w-1m", "1-2m", "2-3m", "3-6m", "6-12m"]
-    idx = np.digitize(k.duration, bins[1:-1], right=False)
     idx = np.clip(np.digitize(k.duration, bins) - 1, 0, 6)
     bot = np.zeros(7)
     for s in ("JJA", "DJF", "other"):
