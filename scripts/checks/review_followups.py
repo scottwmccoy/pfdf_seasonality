@@ -302,6 +302,22 @@ def regime_tests(g: pd.DataFrame) -> None:
           f"{100*W[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (amount) and "
           f"{100*P[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (intensity)")
 
+    print("\n  Without Oakley. About half the dry-season flows come only from Oakley et")
+    print("  al. (2025), which is dated by observation and licensed CC BY-NC-ND, so the")
+    print("  paper may have to stand without it (NOTICE.md).")
+    srcs = gw.sources.astype(str)
+    core_m = [12, 1, 2, 3, 4]
+    for lab, keep in [("all sources", np.ones(len(gw), bool)),
+                      ("without Oakley-only events", ~srcs.eq("oakley2025").to_numpy()),
+                      ("without any Oakley contribution", ~srcs.str.contains("oakley2025").to_numpy())]:
+        k = np.flatnonzero(keep)
+        lb = fire_bootstrap(fw[k], lambda j, v=llr[w][k]: v[j].sum())
+        out_obs = 100 * (1 - np.isin(mo_w[k], core_m).mean())
+        out_a = 100 * (1 - W[w][k][:, [m - 1 for m in core_m]].sum(axis=1).mean())
+        out_i = 100 * (1 - P[w][k][:, [m - 1 for m in core_m]].sum(axis=1).mean())
+        print(f"  {lab:<32} n={len(k):>3}, {len(np.unique(fw[k])):>2} fires: outside wet season "
+              f"{out_obs:4.1f}% (amount {out_a:4.1f}%, intensity {out_i:4.1f}%); M2-M1 "
+              f"{llr[w][k].sum():+.1f}, CI {np.percentile(lb, 2.5):+.1f} to {np.percentile(lb, 97.5):+.1f}")
     print("\n  Reading it: on the coast the two climatologies peak in the same months,")
     print("  so the core of winter cannot tell them apart and the per-event vote in B9")
     print("  is a coin flip. The difference is in the flows that fall OUTSIDE the wet")
