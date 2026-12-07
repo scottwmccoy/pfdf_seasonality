@@ -200,6 +200,21 @@ PINS: list[Pin] = [
         r"debris flow in the most-intense season :\s+([\d.]+)%", 57.9, tol=0.05),
     Pin("conus404_hourly_analysis_report.txt", "decisive flows in the wettest season",
         r"debris flow in the wettest season\s+:\s+([\d.]+)%", 11.6, tol=0.05),
+
+    # ---------------------------------------------- event grain (event_grain.py)
+    # Added 2026-12-06: why an event is one storm at one burn scar. Quoted in
+    # the paper's Methods, Events paragraph.
+    Pin("event_grain_report.txt", "Dolan segment records (the only segment source)",
+        r"only channel-segment source: ([\d,]+) segment records", "1,758",
+        quoted_in="paper Methods: 1,758 segments"),
+    Pin("event_grain_report.txt", "events at a 250 m grain",
+        r"0\.25 km\s+(\d+)", 1130, quoted_in="paper Methods: 1,130 events at 250 m"),
+    Pin("event_grain_report.txt", "Dec-Feb share at a 250 m grain",
+        r"0\.25 km\s+\d+\s+\d+\s+[\d.]+%\s+([\d.]+)%", 43.1, tol=0.05,
+        quoted_in="paper Methods: 43% in December-February"),
+    Pin("event_grain_report.txt", "Dec-Feb share at the burn-scar grain",
+        r"burn scar\s+320\s+\d+\s+[\d.]+%\s+([\d.]+)%", 29.7, tol=0.05,
+        quoted_in="paper Methods: 30% at the burn-scar scale"),
 ]
 
 
