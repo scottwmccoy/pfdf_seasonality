@@ -13,6 +13,7 @@ import pandas as pd
 from pfdf_seasonality.paths import PROCESSED, FIGURES
 from pfdf_seasonality.seasons import SEASONS, normalize
 from pfdf_seasonality import style
+from pfdf_seasonality.cluster import fire_ids
 
 style.apply(savefig_dpi=220)
 
@@ -108,17 +109,21 @@ def main():
     f = f.dropna(subset=["fire_start_date"])
     f["lag"] = (f.event_date - f.fire_start_date).dt.days
     f = f[(f.lag >= 0) & (f.lag <= 5 * 365) & f.int60m_ok]
+    # Ignitions count each fire once (a fire with ten events is one ignition);
+    # flows count each event.
+    f["fire"] = fire_ids(f.event_id, f.fire_key)
     for reg, col, ls in [("DJF", C_WINTER, "-"), ("JJA", C_MONSOON, "-")]:
         g = f[f.int60m_season == reg]
-        fm = g.fire_start_date.dt.month.value_counts().reindex(x, fill_value=0)
+        gf = g.drop_duplicates("fire")
+        fm = gf.fire_start_date.dt.month.value_counts().reindex(x, fill_value=0)
         dm = g.df_month.value_counts().reindex(x, fill_value=0)
         ax.plot(x, fm / fm.sum() * 100, ls, color=col, lw=1.2, alpha=0.45,
-                marker="^", ms=3.5, label=f"{reg} regime: fire ignitions")
+                marker="^", ms=3.5, label=f"{reg} regime: ignitions ({len(gf)} fires)")
         ax.plot(x, dm / dm.sum() * 100, ls, color=col, lw=2.2,
-                marker="o", ms=4, label=f"{reg} regime: debris flows")
+                marker="o", ms=4, label=f"{reg} regime: debris flows ({len(g)} events)")
     ax.set_xticks(x); ax.set_xticklabels(MON)
-    ax.set_ylabel("% of that regime's events")
-    ax.set_title("d  Both regimes burn in summer; only the flows differ", loc="left",
+    ax.set_ylabel("% of the regime's fires or events")
+    ax.set_title("d  Both regimes burn May-Sep; only the flows differ", loc="left",
                  fontweight="bold", fontsize=9.5)
     ax.legend(fontsize=7, frameon=False, ncol=2)
 

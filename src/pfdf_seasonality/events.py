@@ -21,7 +21,7 @@ hazard is already at its plateau by 1.5 yr, so 1.5 was as defensible as 2.0 —
 which is another way of saying neither was.
 
 **It does not change the answer.** Across every cutoff from 0.5 yr to none, the
-decisive subset holds at 71-75% intense against 5-9% wettest. A filter that
+decisive subset holds at 72-78% intense against 3-7% wettest. A filter that
 changes nothing except the sample size is a liability in review, not a
 safeguard.
 
@@ -44,14 +44,14 @@ Only two of the eight point sources observe initiation mechanism:
 six — cavagnaro2025, czu2021, dolan2020, graber2023, graber2024, volumes227 —
 are set to "runoff-generated" by the loader on the strength of their titles and
 scope, not because the source carries a field. That is an assumption, and it is
-recorded here so nobody later mistakes those 3,222 records for observations of
+recorded here so nobody later mistakes those 2,896 records for observations of
 process. See `scripts/checks/date_basis_audit.py`, section 6.
 
 Two consequences follow, and both are deliberate:
 
-* **"unknown" is kept.** 16 events carry only `unknown` records, all from the
+* **"unknown" is kept.** 15 events carry only `unknown` records, all from the
   two sources that actually report the field. Dropping them would discard the
-  honest labels while keeping 3,222 records assumed runoff-generated with no
+  honest labels while keeping 2,896 records assumed runoff-generated with no
   field at all — it would penalize exactly the sources that did the work.
 * **Mixed events are kept under `policy="any"`.** Four Oregon events (Archie
   Creek and Riverside, 2021-2022) aggregate both landslide and runoff-generated

@@ -154,7 +154,7 @@ PINS: list[Pin] = [
     Pin("seasonality_product_evaluation_report.txt",
         "best gauge product on the decisive subset (fixed amount reference)",
         r"A14-AMS\s+15-min\s+\d+\s+[\d.]+ \|\s+\d+\s+([\d.]+)", 73.8, tol=0.05,
-        after="FIXED AMOUNT REFERENCE", quoted_in="paper: gauges 71.4% vs models 62-65%"),
+        after="FIXED AMOUNT REFERENCE", quoted_in="paper: gauges 73.8% vs models 62-65%"),
     Pin("seasonality_product_evaluation_report.txt",
         "15-min vs CONUS404 1-hour agreement",
         r"15-min vs CONUS404 1-hour :\s+([\d.]+)%", 80.4, tol=0.05),

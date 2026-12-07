@@ -77,10 +77,12 @@ def main() -> None:
               f"{busiest:12.0f}%{flag}")
     conc = pd.DataFrame(rows)
     print("\n  'survey-like' = concentrated dates AND no basis documented by the")
-    print("  source. Concentration alone proves nothing: czu2021 (33 records on")
-    print("  one date) and the corrected dolan2020 (2,080 on one date) are both")
-    print("  single real storms. Before its fix, Dolan scored 536 records per")
-    print("  date across four dates, which is the pattern that should flag.")
+    one = conc.set_index("source")
+    print(f"  source. Concentration alone proves nothing: czu2021 ({one.n['czu2021']} records on")
+    print(f"  {one.ndates['czu2021']} date) and the corrected dolan2020 ({one.n['dolan2020']:,} on "
+          f"{one.ndates['dolan2020']} date) are both")
+    print("  single real storms. Before its fix, Dolan's records were spread across")
+    print("  four dates at hundreds per date, which is the pattern that should flag.")
 
     # ---------------------------------------------------------------- 3
     print("\n" + "-" * 76)
@@ -232,21 +234,28 @@ def main() -> None:
 
     # What actually reaches the analysis, computed rather than remembered.
     from pfdf_seasonality.events import load_events
+    # The 2-yr window is NOT applied (removed 2026-09-20); its row shows what
+    # it would do, because that is the argument for the initiation filter.
     stages = [("compiled*", dict(window_years=None, runoff_policy=None)),
-              ("+ 2-yr window", dict(runoff_policy=None)),
-              ("+ runoff filter", dict())]
+              ("2-yr window only", dict(window_years=2.0, runoff_policy=None)),
+              ("runoff filter", dict(window_years=None))]
     print(f"    {'stage':<18} {'events':>7} {'landslide-involved':>20}")
+    got = {}
     for label, kw in stages:
         sub = load_events(verbose=False, **kw)
-        n_ls = int(sub.initiation_class.astype(str)
-                   .str.contains("landslide|mixed", na=False).sum())
-        print(f"    {label:<18} {len(sub):>7} {n_ls:>20}")
-    print("    * 344, not 345: one event is dated before its own fire and is")
+        is_ls = sub.initiation_class.astype(str).str.contains("landslide|mixed", na=False)
+        got[label] = (len(sub), int(is_ls.sum()))
+        print(f"    {label:<18} {len(sub):>7} {int(is_ls.sum()):>20}")
+    n_all = len(ev)
+    print(f"    * {got['compiled*'][0]}, not {n_all}: events dated before their own fire are")
     print("      dropped as impossible before either filter runs.")
-    print("\n  The window alone is a POOR process filter — it keeps more than half")
-    print("  the landslide events (western Cascades shallow landslides arrive in")
-    print("  months, not years) while discarding five runoff-generated events for")
-    print("  every landslide one. The initiation filter is what does this job.")
+    print("    The window row is for comparison only: no post-fire window is applied.")
+    (n0, l0), (n1, l1) = got["compiled*"], got["2-yr window only"]
+    print(f"\n  The window alone is a POOR process filter: it keeps {l1} of {l0} landslide-")
+    print("  involved events (western Cascades shallow landslides arrive in months,")
+    print(f"  not years) while discarding {(n0 - n1) - (l0 - l1)} runoff-generated events against "
+          f"{l0 - l1} landslide")
+    print("  ones. The initiation filter is what does this job.")
     print("  Events still counted as landslide-involved at the last stage are the")
     print("  mixed ones kept under policy='any': each also has a runoff-generated")
     print("  record, so a runoff-generated flow did occur on that storm date.")

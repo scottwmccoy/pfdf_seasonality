@@ -3,8 +3,8 @@
 A "record" is nominally one mapped debris flow, but the eight point sources do
 not mean the same thing by it, and the compiled `location_type` field hides the
 difference: seven of the eight are lumped under `observation_point`. The Dolan
-inventory alone contributes 2,144 records from a single fire — stream-network
-segments — against a literature-derived source averaging 2.8 records per fire.
+inventory alone contributes 1,758 records from a single fire — stream-network
+segments — against a literature-derived source averaging 3.1 records per fire.
 
 This figure exists to make that visible and to measure it:
 

@@ -99,10 +99,12 @@ def summarize(df: pd.DataFrame, label: str) -> dict:
 def main() -> None:
     stn = pd.read_csv(PROCESSED / "seasonality" / "atlas14_station_seasonality.csv")
 
-    # ---- ours: mapped debris-flow events, scoped exactly as the paper scopes
-    # them (2-yr post-fire window, runoff-generated only) so the comparison is
-    # against the analyzed population rather than the whole database.
+    # ---- ours: mapped debris-flow events, scoped exactly as the core analysis
+    # scopes them (runoff-generated only, and without the year-only dates coded
+    # 1 January, which carry no month), so the comparison is against the
+    # analyzed population rather than the whole database.
     ev = load_events(verbose=True)
+    ev = ev[~ev.date_precision.astype(str).str.startswith("suspect")].copy()
     ev = ev.dropna(subset=["latitude", "longitude", "event_date"])
     ev["month"] = ev.event_date.dt.month
     ev["doy"] = ev.event_date.dt.dayofyear

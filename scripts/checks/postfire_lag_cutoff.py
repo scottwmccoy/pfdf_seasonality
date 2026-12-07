@@ -43,6 +43,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from pfdf_seasonality import style  # noqa: E402
+from pfdf_seasonality.cluster import fire_ids  # noqa: E402
 from pfdf_seasonality.events import load_events  # noqa: E402
 from pfdf_seasonality.paths import FIGURES, PROCESSED  # noqa: E402
 from pfdf_seasonality.report import tee  # noqa: E402
@@ -191,7 +192,9 @@ def main() -> None:
     print("  'at risk' = FIRES whose source(s) looked at least this far past")
     print("  ignition. Single-storm inventories leave the denominator early.\n")
     # One row per fire: how far past ignition was this fire ever observed?
-    fires = ev.groupby("fire_key").observable_years.max()
+    # Fires by the shared identity (MTBS id, else fire key): the fire key alone
+    # splits some fires across sources and would inflate the denominator.
+    fires = ev.observable_years.groupby(fire_ids(ev.event_id, ev.fire_key)).max()
     print(f"  {'bin (yr)':<12} {'events':>7} {'fires':>7} {'per 100 fires':>15}")
     haz_x, haz_y = [], []
     for lo, hi in zip(np.arange(0, 5, 0.5), np.arange(0.5, 5.5, 0.5)):

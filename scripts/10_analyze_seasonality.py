@@ -32,6 +32,7 @@ from scipy.stats import chi2
 from pfdf_seasonality.paths import PROCESSED, REPORTS, EVENTS
 from pfdf_seasonality.seasons import SEASONS, MONTH_TO_SEASON, EPS, LAT0, normalize, to_xy, circular, season_of, doy_to_date
 from pfdf_seasonality.report import tee
+from pfdf_seasonality.cluster import fire_ids
 from pfdf_seasonality.events import load_events
 
 OUT = PROCESSED / "seasonality"
@@ -207,16 +208,21 @@ def main():
     f["fire_month"] = f.fire_start_date.dt.month
     f["lag_days"] = (f.event_date - f.fire_start_date).dt.days
     f = f[(f.lag_days >= 0) & (f.lag_days <= 5 * 365)]
-    print(f"  n = {len(f)} events with a usable fire date")
-    print(f"  fire ignition months: "
-          f"{', '.join(f'{pd.Timestamp(2001, m, 1):%b}({n})' for m, n in f.fire_month.value_counts().head(4).items())}")
-    print(f"  fire -> debris flow lag: median {f.lag_days.median():.0f} d, "
+    # Ignition months are a property of FIRES, so count each fire once; a fire
+    # with ten events would otherwise count ten times. Lags stay per event.
+    f["fire"] = fire_ids(f.event_id, f.fire_key)
+    top = lambda m: ", ".join(f"{pd.Timestamp(2001, k, 1):%b}({n})"
+                              for k, n in m.value_counts().head(4).items())
+    print(f"  n = {len(f)} events with a usable fire date, at {f.fire.nunique()} fires")
+    print(f"  fire ignition months (per fire): {top(f.drop_duplicates('fire').fire_month)}")
+    print(f"  fire -> debris flow lag (per event): median {f.lag_days.median():.0f} d, "
           f"quartiles {f.lag_days.quantile(.25):.0f}-{f.lag_days.quantile(.75):.0f} d")
-    print(f"  within first year of fire: {(f.lag_days <= 365).mean() * 100:.0f}%")
+    print(f"  within first year of fire: {(f.lag_days <= 365).mean() * 100:.0f}% of events")
     for regime, g in f[f.int60m_ok].groupby("int60m_season"):
-        print(f"    {regime}-dominant: median lag {g.lag_days.median():4.0f} d  "
-              f"(fires peak {pd.Timestamp(2001, int(g.fire_month.mode().iat[0]), 1):%b}, "
-              f"flows peak {pd.Timestamp(2001, int(g.df_month.mode().iat[0]), 1):%b})")
+        gf = g.drop_duplicates("fire")
+        print(f"    {regime}-dominant: median lag {g.lag_days.median():4.0f} d; "
+              f"{len(gf)} fires ignite {top(gf.fire_month)}; "
+              f"{len(g)} flows peak {pd.Timestamp(2001, int(g.df_month.mode().iat[0]), 1):%b}")
 
     # --------------------------------------------------------- observed vs model
     print("\n" + "=" * 74)

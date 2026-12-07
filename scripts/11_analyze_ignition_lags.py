@@ -24,7 +24,7 @@ predicts P(k >= 1) is substantial in the JJA regime and near zero in the DJF
 regime, and that the residual (observed_lag - pred - 365k) is small everywhere,
 i.e. the seasonal clock — not elapsed time since fire — sets the interval.
 
-Ignition dates: MTBS Ig_Date where matched (313/349 events); where MTBS and a
+Ignition dates: MTBS Ig_Date where matched (284 of 320 events); where MTBS and a
 conflicting inventory fire_start_date disagree by >30 d without a name match,
 the LATER ignition still preceding the flow wins (the most recent burn is what
 reset susceptibility); inventory dates fill unmatched events.

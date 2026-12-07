@@ -128,8 +128,8 @@ def main() -> None:
     mi = dis.event_date.dt.month.to_numpy() - 1
     r = np.arange(len(dis))
     closer = P[r, mi] > W[r, mi]
-    print(f"  months where the intensity climatology assigns the observed month more")
-    print(f"  probability than the amount climatology: {closer.sum()}/{len(dis)} "
+    print(f"  decisive events whose observed month the intensity climatology assigns")
+    print(f"  more probability than the amount climatology: {closer.sum()}/{len(dis)} "
           f"= {100*closer.mean():.1f}%  (binomial p = "
           f"{stats.binomtest(int(closer.sum()), len(dis), 0.5).pvalue:.1e})")
     print("\n  No seasons, no bin edges, no ratio -- just which model put more")
@@ -302,10 +302,26 @@ def regime_tests(g: pd.DataFrame) -> None:
           f"{100*W[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (amount) and "
           f"{100*P[w][exact][:, [9, 10]].sum(axis=1).mean():.1f}% (intensity)")
 
-    print("\n  Without Oakley. About half the dry-season flows come only from Oakley et")
-    print("  al. (2025), which is dated by observation and licensed CC BY-NC-ND, so the")
-    print("  paper may have to stand without it (NOTICE.md).")
+    # Fresh burns? Oct-Nov is the first rain a summer burn sees, when it is most
+    # susceptible, so an Oct-Nov excess could be the burn rather than the
+    # rainfall. Burns more than a year old have passed that window.
+    lag_w = (gw.event_date - gw.fire_start_date).dt.days.to_numpy()
+    old = np.flatnonzero(lag_w > 365)
+    on = np.isin(mo_w[old], [10, 11])
+    print(f"\n  Fresh burns? Events more than a year after ignition (n={len(old)}, "
+          f"{len(np.unique(fw[old]))} fires): Oct-Nov share")
+    print(f"  {100*on.mean():.1f}% observed against "
+          f"{100*W[w][old][:, [9, 10]].sum(axis=1).mean():.1f}% (amount) and "
+          f"{100*P[w][old][:, [9, 10]].sum(axis=1).mean():.1f}% (intensity). Small n; a")
+    print("  consistency check, not a test.")
+
     srcs = gw.sources.astype(str)
+    dry = np.isin(mo_w, [5, 6, 7, 8, 9])
+    print(f"\n  Without Oakley. Of the {dry.sum()} dry-season (May-Sep) flows, "
+          f"{int((dry & srcs.eq('oakley2025').to_numpy()).sum())} come only from Oakley et al.")
+    print(f"  (2025) and {int((dry & srcs.str.contains('oakley2025').to_numpy()).sum())} have "
+          "some Oakley input. Oakley is dated by observation and licensed")
+    print("  CC BY-NC-ND, so the paper may have to stand without it (NOTICE.md).")
     core_m = [12, 1, 2, 3, 4]
     for lab, keep in [("all sources", np.ones(len(gw), bool)),
                       ("without Oakley-only events", ~srcs.eq("oakley2025").to_numpy()),

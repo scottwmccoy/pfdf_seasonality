@@ -294,16 +294,10 @@ def main():
         f"({ev_dis.mean() * 100:.0f}%)")
 
     say()
-    say("  headline numbers, quoted from the two analysis reports:")
-    say("                                       rate        1-hour")
-    say("    M2 - M1 log-likelihood            +140.8       +84.7")
-    say("    decisive subset                 123 events   103 events")
-    say("      flow in intense season           60.2%        57.3%")
-    say("      flow in wettest season           12.2%        11.7%")
-    say("    regime mean dates              29 Dec / 31 Jul   24 Dec / 31 Jul")
-    say("    agreement with 15-min gauges      83.7%        80.3%")
-    say("    agreement with 30-min gauges      86.7%        82.8%")
-    say("    agreement with 60-min gauges      83.4%        83.2%")
+    say("  The CONUS404 headline numbers (log-likelihoods, decisive subsets, regime")
+    say("  dates, agreement with gauges) are in conus404_analysis_report.txt (rate)")
+    say("  and conus404_hourly_analysis_report.txt (1-hour). They were once copied")
+    say("  here by hand and went stale; read them there.")
 
     # ------------------------------------------------ gauge truth
     say()
