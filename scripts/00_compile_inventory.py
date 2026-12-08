@@ -791,6 +791,38 @@ def resolve_literature_fire_keys(points: pd.DataFrame) -> pd.DataFrame:
     return p
 
 
+#: Year-only literature dates, resolved from the primary record (2026-12-08).
+#: The source gives these flows only a year, which parse_date codes as 1 January
+#: and the analysis would otherwise exclude. Keyed by the source's EventID and its
+#: DateOfFlow string. Evidence per row; the full search, including what was not
+#: found, is recorded in the project's decision log.
+LITERATURE_DATE_FIXES = {
+    # South Fork Sheep Creek, Boise NF (1992 Foothills Fire): thunderstorm of
+    # 31 Jul 1994 (High Country News, 6 Mar 1995, citing the Boise NF).
+    (343, "1994"): ("1994-07-31", "day"),
+    # Trapper and Wren creeks, North Fork Boise: late-August 1995 convective
+    # storm (Istanbulluoglu et al. 2003, WRR; Spokesman-Review 18 Sep 1995);
+    # day reported as 22 or 24 Aug.
+    (245, "1995"): ("1995-08-22", "month"),
+    # Hot Creek Fire DF03 streams: June 2004 debris flows (Tuckett & Koetsier
+    # 2018, Discussion); NOAA Storm Events flash flooding SW of Atlanta, ID,
+    # 27-28 Jun 2004. The paper also reports an August 2004 episode.
+    (262, "2004"): ("2004-06-28", "month"),
+    # Hot Creek Fire DF03, "2005": the paper's Discussion lists 3 Aug 2003 and
+    # June and August 2004, and no 2005 flow; all sampling was in 2004. The
+    # 3 Aug 2003 storm hit the same basins (Cannon et al. 2010, GSA Bulletin).
+    (263, "2005"): ("2003-08-03", "day"),
+    # East Zone Complex (2007), East Fork South Fork Salmon tributaries:
+    # cloudburst of 22 Jul 2008 around noon (Payette NF release, 24 Jul 2008;
+    # NOAA flash flood near Yellow Pine); Harris et al. 2018.
+    (259, "2008"): ("2008-07-22", "day"),
+    # Little Boulder Creek, Stehekin: NOAA Storm Events 395529, debris flow
+    # 20 Jul 2012, 13:15-13:35, matched by location (Riedel & Sarrantonio 2021).
+    (216, "2012"): ("2012-07-20", "day"),
+}
+YEAR_ONLY = "suspect_year_only (year only in source)"
+
+
 def load_literature() -> pd.DataFrame:
     """McGuire et al. (2024) literature-derived database (global; clipped to western US).
 
@@ -804,6 +836,14 @@ def load_literature() -> pd.DataFrame:
     d = parse_date(lit["DateOfFlow"])
     approx = parse_date(lit["ApproxDateOfFlow"])
     precision = np.where(d.notna(), "day", np.where(approx.notna(), "approximate", "unknown"))
+    # A bare year parses to 1 January; flag it unless the primary record dates it.
+    raw = lit["DateOfFlow"].astype(str).str.strip()
+    precision = np.where(raw.str.fullmatch(r"\d{4}"), YEAR_ONLY, precision)
+    for (eid, when), (fixed, prec) in LITERATURE_DATE_FIXES.items():
+        hit = (lit["EventID"].eq(eid) & raw.eq(when)).to_numpy()
+        assert hit.any(), f"literature date fix matched nothing: EventID {eid}, {when}"
+        d = d.where(~hit, pd.Timestamp(fixed))
+        precision = np.where(hit, prec, precision)
     loc = lit["LocationInformation"].astype(str)
     quality = np.where(loc.str.startswith("General"), "general", "point")
     quality = np.where(loc.eq("-9999"), "unknown", quality)
@@ -1240,14 +1280,11 @@ def main():
         points_raw.initiation_type.astype(str).str.strip().str.lower().map(INIT_MAP).fillna("unknown")
     )
 
-    # Flag literature dates that look like year-only placeholders coded as 1 Jan.
-    jan1 = (
-        (points_raw.source_key == "literature")
-        & (points_raw.event_date.dt.month == 1)
-        & (points_raw.event_date.dt.day == 1)
-    )
-    points_raw.loc[jan1, "date_precision"] = "suspect_year_only (coded 1 January)"
-    print(f"  flagged {int(jan1.sum())} literature dates as suspect year-only (1 January)")
+    # Year-only literature dates were flagged in load_literature, from the
+    # source's own date string; a genuine 1 January (Haines Canyon, 1934) is kept.
+    yo = points_raw.date_precision.eq(YEAR_ONLY)
+    print(f"  {len(LITERATURE_DATE_FIXES)} year-only literature dates resolved from the primary record; "
+          f"{int(yo.sum())} remain year-only and are flagged")
 
     print(f"\nTotal point records before de-duplication: {len(points_raw)}")
     keep, dropped = dedup_points(points_raw)

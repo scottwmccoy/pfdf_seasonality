@@ -257,7 +257,11 @@ def main():
         gf = g.drop_duplicates("fire")
         print(f"    {regime}-dominant: median lag {g.lag_days.median():4.0f} d; "
               f"{len(gf)} fires ignite {top(gf.fire_month)}; "
-              f"{len(g)} flows peak {pd.Timestamp(2001, int(g.df_month.mode().iat[0]), 1):%b}")
+              f"{len(g)} flows peak {pd.Timestamp(2001, int(g.df_month.mode().iat[0]), 1):%b}; "
+              f"{gf.fire_month.between(5, 9).mean() * 100:.0f}% of fires ignite May-Sep")
+    scored = ev[ev.int60m_ok]
+    print(f"  California share: {(ev.state == 'CA').mean() * 100:.0f}% of the {len(ev)} dated events, "
+          f"{(scored.state == 'CA').mean() * 100:.0f}% of the {len(scored)} scored at 60 min")
 
     # --------------------------------------------------------- observed vs model
     print("\n" + "=" * 74)

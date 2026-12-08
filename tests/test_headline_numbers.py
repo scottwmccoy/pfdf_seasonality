@@ -68,25 +68,25 @@ PINS: list[Pin] = [
 
     # -------------------------------------------- the core result (60-min gauge)
     Pin("analysis_report.txt", "60-min M2 minus M1 log-likelihood",
-        r"M2 - M1 = \+([\d.]+)", 146.8, tol=0.05,
+        r"M2 - M1 = \+([\d.]+)", 153.8, tol=0.05,
         after="60m short-duration model",
         quoted_in="abstract: 'intensity model beats both'"),
     Pin("analysis_report.txt", "decisive subset size (60-min)",
-        r"60m: (\d+)/\d+ events where wettest", 77,
+        r"60m: (\d+)/\d+ events where wettest", 82,
         quoted_in="abstract: '28% of events'"),
     Pin("analysis_report.txt", "events scored at 60-min",
-        r"60m: \d+/(\d+) events where wettest", 274,
+        r"60m: \d+/(\d+) events where wettest", 280,
         quoted_in="abstract: '28% of events' denominator"),
     Pin("analysis_report.txt", "decisive flows in the most-intense season",
-        r"debris flow in the most-intense-60m season\s*:\s*([\d.]+)%", 75.3, tol=0.05,
+        r"debris flow in the most-intense-60m season\s*:\s*([\d.]+)%", 76.8, tol=0.05,
         quoted_in="abstract: '74%' of the 9:1"),
     Pin("analysis_report.txt", "decisive flows in the wettest season",
-        r"debris flow in the wettest season\s*:\s*([\d.]+)%", 6.5, tol=0.05,
-        after="60m: 77/274", quoted_in="abstract: '8%' of the 9:1"),
+        r"debris flow in the wettest season\s*:\s*([\d.]+)%", 6.1, tol=0.05,
+        after="60m: 82/280", quoted_in="abstract: '8%' of the 9:1"),
 
     # ------------------------------------------------------------- the regimes
     Pin("analysis_report.txt", "winter regime, n events",
-        r"DJF-dominant rainfall\s+\(n = (\d+)", 138),
+        r"DJF-dominant rainfall\s+\(n = (\d+)", 139),
     # anchored on the regime header, not on each other's values, so a change in
     # R does not also break the date pin with a misleading "wording changed"
     Pin("analysis_report.txt", "winter regime mean date",
@@ -96,7 +96,7 @@ PINS: list[Pin] = [
         r"concentration R = ([\d.]+)", 0.43, tol=0.005,
         after="DJF-dominant rainfall"),
     Pin("analysis_report.txt", "summer regime, n events",
-        r"JJA-dominant rainfall\s+\(n = (\d+)", 135),
+        r"JJA-dominant rainfall\s+\(n = (\d+)", 140),
     Pin("analysis_report.txt", "summer regime mean date",
         r"mean debris-flow date (\d+ \w+)", "02 Aug",
         after="JJA-dominant rainfall", quoted_in="abstract: '2 Aug'"),
@@ -107,10 +107,10 @@ PINS: list[Pin] = [
     # -------- the anti-susceptibility-decay control: wettest-first must be HIGHER
     Pin("analysis_report.txt", "intense-season-first: flows in intense season",
         r"intense season arrives first\s+n=\s*\d+\s+flows in intense season\s+([\d.]+)%",
-        77.4, tol=0.05, after="60m: decisive subset with a fire date"),
+        78.1, tol=0.05, after="60m: decisive subset with a fire date"),
     Pin("analysis_report.txt", "wettest-season-first: flows in intense season",
         r"wettest season arrives first\s+n=\s*\d+\s+flows in intense season\s+([\d.]+)%",
-        84.8, tol=0.05, after="60m: decisive subset with a fire date",
+        86.5, tol=0.05, after="60m: decisive subset with a fire date",
         quoted_in="paper: 'does not weaken' -- NOT 'strengthens', p=0.53"),
 
     # -------------------------------------------------- fire-to-first-flow lags
@@ -118,19 +118,19 @@ PINS: list[Pin] = [
         r"DJF: caught the first intense season (\d+)%", 84,
         quoted_in="abstract: '84% (winter)'"),
     Pin("ignition_lag_report.txt", "summer: first flow in the first intense season",
-        r"JJA: caught the first intense season (\d+)%", 79,
+        r"JJA: caught the first intense season (\d+)%", 75,
         quoted_in="abstract: '76% (summer)'"),
     Pin("ignition_lag_report.txt", "winter: median |observed - clock|",
-        r"DJF: median \|observed - clock prediction\| = (\d+) d", 43),
+        r"DJF: median \|observed - clock prediction\| = (\d+) d", 42),
     Pin("ignition_lag_report.txt", "summer: median |observed - clock|",
-        r"JJA: median \|observed - clock prediction\| = (\d+) d", 19),
+        r"JJA: median \|observed - clock prediction\| = (\d+) d", 20),
 
     # ------------------------------------------------- the a priori forecast
     Pin("first_flow_prediction_report.txt", "pooled median error, clock forecast",
         r"median \|error\|, clock\s+\d+d\s+\d+d\s+(\d+)d", 41,
         quoted_in="abstract: '41-day median error'"),
     Pin("first_flow_prediction_report.txt", "pooled median error, fitted constant lag",
-        r"median \|error\|, const-lag fit\s+\d+d\s+\d+d\s+(\d+)d", 54,
+        r"median \|error\|, const-lag fit\s+\d+d\s+\d+d\s+(\d+)d", 57,
         quoted_in="abstract: 'beating a constant-lag model (67 days)'"),
     Pin("first_flow_prediction_report.txt", "summer nearest-branch median error",
         r"JJA: P\(first season\) = \d+%;\s+nearest-branch median \|error\| (\d+) d", 22,
@@ -153,8 +153,8 @@ PINS: list[Pin] = [
         r"CONUS404 1-hour\s+([\d.]+)", 79.8, tol=0.05),
     Pin("seasonality_product_evaluation_report.txt",
         "best gauge product on the decisive subset (fixed amount reference)",
-        r"A14-AMS\s+15-min\s+\d+\s+[\d.]+ \|\s+\d+\s+([\d.]+)", 73.8, tol=0.05,
-        after="FIXED AMOUNT REFERENCE", quoted_in="paper: gauges 73.8% vs models 62-65%"),
+        r"A14-AMS\s+15-min\s+\d+\s+[\d.]+ \|\s+\d+\s+([\d.]+)", 72.7, tol=0.05,
+        after="FIXED AMOUNT REFERENCE", quoted_in="paper: gauges 72.7% vs models 62-65%"),
     Pin("seasonality_product_evaluation_report.txt",
         "15-min vs CONUS404 1-hour agreement",
         r"15-min vs CONUS404 1-hour :\s+([\d.]+)%", 80.4, tol=0.05),
@@ -170,36 +170,36 @@ PINS: list[Pin] = [
     # Added 2026-12-06 for the AGU talk, which leads with these rather than the
     # bin-dependent ratio. Intervals resample fires, not events.
     Pin("review_followups_report.txt", "binning-free decisive score, events",
-        r"amount climatology: (\d+)/\d+ = [\d.]+%", 69,
-        quoted_in="AGU talk, interior West: '69 of 77'"),
+        r"amount climatology: (\d+)/\d+ = [\d.]+%", 74,
+        quoted_in="AGU talk, interior West: '74 of 82'"),
     Pin("review_followups_report.txt", "decisive subset, fire-cluster CI low",
-        r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)-\d+", 79, after="B9.",
-        quoted_in="AGU talk, interior West: 'CI 79-97%'"),
+        r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+(\d+)-\d+", 80, after="B9.",
+        quoted_in="AGU talk, interior West: 'CI 80-97%'"),
     Pin("review_followups_report.txt", "decisive subset, fire-cluster CI high",
         r"decisive subset\s+\d+\s+\d+\s+[\d.]+%\s+\d+-(\d+)", 97, after="B9.",
-        quoted_in="AGU talk, interior West: 'CI 79-97%'"),
+        quoted_in="AGU talk, interior West: 'CI 80-97%'"),
     Pin("review_followups_report.txt", "summer regime binning-free score",
-        r"summer regime\s+\d+\s+\d+\s+([\d.]+)%", 86.7, tol=0.05, after="B9."),
+        r"summer regime\s+\d+\s+\d+\s+([\d.]+)%", 87.1, tol=0.05, after="B9."),
     Pin("review_followups_report.txt", "winter regime binning-free score",
-        r"winter regime\s+\d+\s+\d+\s+([\d.]+)%", 55.1, tol=0.05, after="B9.",
+        r"winter regime\s+\d+\s+\d+\s+([\d.]+)%", 54.7, tol=0.05, after="B9.",
         quoted_in="AGU talk, coast: the per-event vote is a coin flip"),
     Pin("review_followups_report.txt", "winter regime M2 minus M1",
-        r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+([\d.]+)", 45.5,
+        r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+([\d.]+)", 45.3,
         tol=0.05, after="B9."),
     Pin("review_followups_report.txt", "winter regime M2 minus M1, CI low",
         r"winter regime\s+\d+\s+\d+\s+[\d.]+%\s+\d+-\d+\s+\S+\s+\+[\d.]+\s+\+([\d.]+) to",
         18.7, tol=0.05, after="B9."),
     Pin("review_followups_report.txt", "winter flows in the wet-season core",
-        r"Dec-Apr, the wet-season core\s+\d+\s+([\d.]+)%", 57.2, tol=0.05,
-        quoted_in="AGU talk, coast: '43% fall outside the wet season'"),
+        r"Dec-Apr, the wet-season core\s+\d+\s+([\d.]+)%", 57.6, tol=0.05,
+        quoted_in="AGU talk, coast: '42% fall outside the wet season'"),
 
     # ------------------------------ CONUS404 as the second line of evidence
     Pin("conus404_hourly_analysis_report.txt", "decisive subset size (1-hour)",
-        r"(\d+)/300 events where wettest season", 95),
+        r"(\d+)/\d+ events where wettest season", 101),
     Pin("conus404_hourly_analysis_report.txt", "decisive flows in the intense season",
-        r"debris flow in the most-intense season :\s+([\d.]+)%", 57.9, tol=0.05),
+        r"debris flow in the most-intense season :\s+([\d.]+)%", 57.4, tol=0.05),
     Pin("conus404_hourly_analysis_report.txt", "decisive flows in the wettest season",
-        r"debris flow in the wettest season\s+:\s+([\d.]+)%", 11.6, tol=0.05),
+        r"debris flow in the wettest season\s+:\s+([\d.]+)%", 10.9, tol=0.05),
 
     # ---------------------------------------------- event grain (event_grain.py)
     # Added 2026-12-06: why an event is one storm at one burn area. Quoted in
@@ -210,11 +210,11 @@ PINS: list[Pin] = [
     Pin("event_grain_report.txt", "events at a 250 m grain",
         r"0\.25 km\s+(\d+)", 1130, quoted_in="paper Methods: 1,130 events at 250 m"),
     Pin("event_grain_report.txt", "Dec-Feb share at a 250 m grain",
-        r"0\.25 km\s+\d+\s+\d+\s+[\d.]+%\s+([\d.]+)%", 43.1, tol=0.05,
+        r"0\.25 km\s+\d+\s+\d+\s+[\d.]+%\s+([\d.]+)%", 42.6, tol=0.05,
         quoted_in="paper Methods: 43% in December-February"),
     Pin("event_grain_report.txt", "Dec-Feb share at the burn-area grain",
-        r"burn area\s+320\s+\d+\s+[\d.]+%\s+([\d.]+)%", 29.7, tol=0.05,
-        quoted_in="paper Methods: 30% at the burn-area scale"),
+        r"burn area\s+320\s+\d+\s+[\d.]+%\s+([\d.]+)%", 27.8, tol=0.05,
+        quoted_in="paper Methods: 28% at the burn-area scale"),
     # Added 2026-12-07: debris flows rather than records, Dolan segments as
     # connected channel networks. Quoted in the paper's Data section.
     Pin("event_grain_report.txt", "Dolan debris-flow channel networks",
@@ -271,7 +271,7 @@ def test_the_9_to_1_ratio_still_holds():
                                   and p.report == "analysis_report.txt")))
     assert intense / wettest > 8.0, (
         f"intensity-to-amount ratio fell to {intense / wettest:.1f}:1; "
-        "the abstract claims roughly 9:1; it is now 11.6:1")
+        "the abstract claims roughly 9:1; it is now 12.6:1")
 
 
 def test_intensity_preference_does_not_weaken_when_the_wet_season_comes_first():
