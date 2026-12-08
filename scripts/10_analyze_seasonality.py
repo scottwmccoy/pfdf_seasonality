@@ -60,6 +60,39 @@ def idw(points, src, cols):
     return out, dist[:, 0], ok
 
 
+def gauge_network(st_all, st, ev):
+    """What the Atlas 14 station series supply: stations, records, reach to events."""
+    from pfdf_seasonality.atlas14 import VOLUMES
+    durs = ["15m", "30m", "60m"]
+    print("\n" + "=" * 74)
+    print("GAUGE NETWORK — NOAA Atlas 14 station annual-maximum series")
+    print("=" * 74)
+    print(f"  western stations (lon <= -102), records >= 15 years; IDW of the {K_NEAREST} nearest")
+    print(f"  within {MAX_KM:.0f} km, weights 1/d^2")
+    print(f"\n  {'volume':<32}" + "".join(f"{d:>7}" for d in durs))
+    for v, meta in VOLUMES.items():
+        n = [int(((st.volume == v) & (st.duration == d)).sum()) for d in durs]
+        print(f"  {meta['name']:<32}" + "".join(f"{x:>7}" for x in n))
+    print(f"  {'total':<32}" + "".join(f"{int((st.duration == d).sum()):>7}" for d in durs))
+    g = st.groupby("duration")
+    print(f"\n  median record length (yr) : " + " / ".join(f"{g.n_years.median()[d]:.0f}" for d in durs))
+    print(f"  years spanned             : " + " / ".join(
+        f"{g.first_year.min()[d]}-{g.last_year.max()[d]}" for d in durs))
+    short = st_all[st_all.western_us & st_all.short_record].groupby("duration").size()
+    print(f"  excluded, < 15 years      : " + " / ".join(f"{int(short.get(d, 0))}" for d in durs))
+    print(f"  events within reach       : " + " / ".join(
+        f"{int(ev[f'int{d}_ok'].sum())}" for d in durs) + f" of {len(ev)}")
+    print(f"  median nearest station    : " + " / ".join(
+        f"{ev.loc[ev[f'int{d}_ok'], f'int{d}_km'].median():.0f}" for d in durs) + " km")
+    only60 = ev[ev.int60m_ok & ~ev.int15m_ok]
+    print(f"  reached at 60 min but not 15 min: {len(only60)} events, "
+          + ", ".join(f"{k} {v}" for k, v in only60.state.value_counts().items()))
+    nrm = st[(st.duration == "60m") & st.has_normals]
+    print(f"\n  NCEI 1991-2020 monthly normals matched to {len(nrm)} of "
+          f"{int((st.duration == '60m').sum())} 60-min stations; events within reach "
+          f"{int(ev.wet_ok.sum())} of {len(ev)}, median nearest {ev.loc[ev.wet_ok, 'wet_km'].median():.0f} km")
+
+
 def main():
     # ---------------------------------------------------------------- events
     ev = load_events()
@@ -95,6 +128,8 @@ def main():
     seas, share = season_of(normalize(P))
     ev["wet_season"] = np.where(ok, seas, None)
     ev["wet_share"] = np.where(ok, share, np.nan)
+
+    gauge_network(pd.read_csv(STATIONS), st, ev)
 
     # ------------------------------------------------------ model comparison
     print("\n" + "=" * 74)
