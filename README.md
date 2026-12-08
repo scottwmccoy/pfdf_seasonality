@@ -130,7 +130,7 @@ python scripts/plots/plot_seasonality_story.py
 | `review_followups.py` | The disclosures an independent review asked for, recomputed on the current sample, including the within-regime tests |
 | `damaging_event_seasonality.py` | Do damaging postfire events, an independent dataset, peak in the same seasons? |
 | `thomas2026_overlap.py` | What the Thomas et al. (2026) damage register adds, and why it is not merged |
-| `event_grain.py` | Why an event is one storm at one burn scar: what a finer spatial grain would do to the event count and the season shares |
+| `event_grain.py` | Why an event is one storm at one burn area: what a finer spatial grain would do to the event count and the season shares; and the count of debris flows rather than records, with the Dolan segments linked into connected channel networks |
 
 ### `scripts/plots/`
 

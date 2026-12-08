@@ -1,6 +1,6 @@
 """Fire identity and fire-cluster resampling.
 
-Events at one fire share a burn scar, and often a storm, so they are not
+Events at one fire share a burn area, and often a storm, so they are not
 independent draws. Any interval on an event-level statistic should resample
 whole fires; resampling events understates it, because the effective sample is
 nearer the fire count than the event count.

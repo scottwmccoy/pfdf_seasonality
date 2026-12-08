@@ -1,5 +1,5 @@
 """
-Figure: one burn scar, two storms (AGU 2026 talk, the motivation).
+Figure: one burn area, two storms (AGU 2026 talk, the motivation).
 
 Values are taken from Thomas et al. (2023), "The Rainfall Intensity-Duration
 Control of Debris Flows After Wildfire", Geophysical Research Letters 50,
@@ -52,7 +52,7 @@ def main():
     ax.set_xlim(7, 600); ax.set_ylim(0, 52)
     ax.set_xlabel("storm total rainfall (mm, log scale)")
     ax.set_ylabel("peak 15-min rainfall intensity (mm/h)")
-    ax.set_title("One burn scar, two storms: the Dixie Fire", loc="left",
+    ax.set_title("One burn area, two storms: the Dixie Fire", loc="left",
                  fontweight="bold", fontsize=11)
     ax.text(0.99, 0.02, "data: Thomas et al. (2023), GRL", transform=ax.transAxes,
             ha="right", va="bottom", fontsize=8, color="0.45")

@@ -757,7 +757,7 @@ def resolve_literature_fire_keys(points: pd.DataFrame) -> pd.DataFrame:
             #
             # Note this key is coarser than the 5 km clustering above: two
             # clusters sharing an EventID AND a start date collapse back to one
-            # key. That is deliberate — it reconnects a single burn scar whose
+            # key. That is deliberate — it reconnects a single burn area whose
             # mapped points are more than 5 km apart, which happens for three
             # keys here, spread up to 11.8 km from their centroid. Geography
             # therefore only ever SPLITS an EventID that covers distinct fires;

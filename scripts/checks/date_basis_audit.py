@@ -116,7 +116,7 @@ def main() -> None:
         print("\n  READ THIS COLUMN CAREFULLY. A large gap is NOT evidence of an")
         print("  error, and this signal is the weakest of the four. It measures")
         print("  only that two sources share no common date at a fire, which is")
-        print("  the normal outcome when a burn scar produces flows in several")
+        print("  the normal outcome when a burn area produces flows in several")
         print("  seasons and each source documents different ones.")
         print()
         print("  Worked example, run down 2026-09-20: cavagnaro2025 vs graber2024")
