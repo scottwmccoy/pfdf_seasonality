@@ -101,19 +101,24 @@ def main():
     b.set_xlim(-0.6, len(wins) - 0.4); b.set_ylim(-12, 100)
     b.axhline(0, color="0.8", lw=0.8)
     b.set_ylabel(f"% of winter-regime flows (n = {len(gw)}, {gw.fire.nunique()} fires)")
-    b.set_title("b  Coast: the seasons coincide; flows outside the wet season\n"
-                "    follow intensity", loc="left", fontweight="bold", fontsize=10)
-    b.legend(loc="upper right", fontsize=8.3, frameon=False, bbox_to_anchor=(1.0, 0.86))
+    # The observed share outside the wet season exceeds both expectations; it is
+    # closer to intensity than to amount, which is all the title may claim.
+    b.set_title(f"b  Coast: the seasons coincide, yet {out:.0f}% of flows fall\n"
+                "    outside the wet season", loc="left", fontweight="bold", fontsize=10)
+    # Right of the Dec-Apr error bar, below its markers, above the May-Sep bar.
+    b.legend(loc="center left", fontsize=8.3, frameon=False, bbox_to_anchor=(0.6, 0.52))
 
     fig.savefig(FIGURES / "talk_regime_tests.png", dpi=200, bbox_inches="tight")
     print(f"wrote {FIGURES / 'talk_regime_tests.png'}")
     # Each panel alone as well: the talk shows them on separate slides.
     rend = fig.canvas.get_renderer()
-    for ax, tag in [(a, "a"), (b, "b")]:
+    for ax, other, tag in [(a, b, "a"), (b, a, "b")]:
+        other.set_visible(False)  # else its title and labels bleed into the crop
         box = ax.get_tightbbox(rend).transformed(fig.dpi_scale_trans.inverted())
-        out = FIGURES / f"talk_regime_tests_{tag}.png"
-        fig.savefig(out, dpi=200, bbox_inches=box.expanded(1.03, 1.04))
-        print(f"wrote {out}")
+        path = FIGURES / f"talk_regime_tests_{tag}.png"
+        fig.savefig(path, dpi=200, bbox_inches=box.expanded(1.03, 1.04))
+        other.set_visible(True)
+        print(f"wrote {path}")
 
 
 if __name__ == "__main__":
