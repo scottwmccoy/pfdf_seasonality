@@ -8,12 +8,14 @@ instead of pasting the block.
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.ticker import FuncFormatter
 
 from .paths import ensure_dirs
 from cycler import cycler
 
 __all__ = ["OKABE_ITO", "SEASON_COLOR", "C_INTENSE", "C_WET", "C_SAME", "C_DIFF",
-           "WEST_EXTENT", "MONTH_INITIALS", "apply", "frame_map"]
+           "WEST_EXTENT", "MONTH_INITIALS", "apply", "frame_map", "map_ticks", "save_panel"]
 
 # Okabe & Ito (2008), the standard colorblind-safe categorical set.
 OKABE_ITO = ['#E69F00', '#56B4E9', '#009E73', '#F0E442',
@@ -57,8 +59,55 @@ def frame_map(ax, states, title, extent=WEST_EXTENT, aspect=1 / 0.75):
     ax.set_ylim(*extent[2:])
     ax.set_aspect(aspect)
     ax.set_title(title, fontsize=9, loc="left", fontweight="bold")
-    ax.set_xticks([])
-    ax.set_yticks([])
-    for s in ax.spines.values():
-        s.set_visible(True)
+    map_ticks(ax)
     return ax
+
+
+def map_ticks(ax, step: float = 5.0, size: float = 6.5) -> None:
+    """Small longitude and latitude ticks on a map drawn in degrees.
+
+    Ticks every ``step`` degrees inside the current limits, so set the extent
+    first. Ticks on all four sides, labels on the left and bottom only, and a
+    full frame.
+    """
+    def ticks(lo, hi):
+        return np.arange(np.ceil(lo / step) * step, hi + 1e-9, step)
+
+    def lon(v, _):
+        return f"{abs(v):g}°{'W' if v < 0 else 'E' if v > 0 else ''}"
+
+    def lat(v, _):
+        return f"{abs(v):g}°{'S' if v < 0 else 'N' if v > 0 else ''}"
+
+    ax.set_xticks(ticks(*sorted(ax.get_xlim())))
+    ax.set_yticks(ticks(*sorted(ax.get_ylim())))
+    ax.xaxis.set_major_formatter(FuncFormatter(lon))
+    ax.yaxis.set_major_formatter(FuncFormatter(lat))
+    ax.tick_params(which="major", direction="out", length=2.5, width=0.5, pad=1.5,
+                   labelsize=size, colors="0.2", top=True, right=True,
+                   labeltop=False, labelright=False)
+    for sp in ax.spines.values():
+        sp.set_visible(True)
+        sp.set_linewidth(0.6)
+        sp.set_color("0.2")
+
+
+def save_panel(fig, ax, path, pad_inches: float = 0.03, **kwargs) -> None:
+    """Save one axes of a multi-panel figure as its own image.
+
+    Every other axes (colorbars included), the figure legends and the suptitle
+    are hidden for the save and restored afterwards, so nothing from a
+    neighboring panel bleeds in and the panel is cut at its own extent rather
+    than at pixel coordinates that move whenever the layout does.
+    """
+    others = [a for a in fig.axes if a is not ax] + list(fig.legends)
+    if getattr(fig, "_suptitle", None) is not None:
+        others.append(fig._suptitle)
+    shown = [o.get_visible() for o in others]
+    for o in others:
+        o.set_visible(False)
+    try:
+        fig.savefig(path, bbox_inches="tight", pad_inches=pad_inches, **kwargs)
+    finally:
+        for o, v in zip(others, shown):
+            o.set_visible(v)

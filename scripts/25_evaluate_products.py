@@ -53,7 +53,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 from pfdf_seasonality.paths import CONUS404, PROCESSED, REPORTS, FIGURES, STATES_ZIP, REANALYSIS_15MIN
 from pfdf_seasonality.seasons import SEASONS, MONTH_TO_SEASON
-from pfdf_seasonality import style
+from pfdf_seasonality import relief, style
 from pfdf_seasonality.style import SEASON_COLOR, OKABE_ITO, WEST_EXTENT as EXTENT
 
 style.apply()
@@ -500,13 +500,12 @@ def make_figure(G, gauge_tab, cres):
     lat, lon, land = G["lat"], G["lon"], G["land"]
 
     def frame(ax, title):
+        relief.drape(ax)
         states.boundary.plot(ax=ax, linewidth=0.4, color="0.25", zorder=5)
         ax.set_xlim(*EXTENT[:2]); ax.set_ylim(*EXTENT[2:])
         ax.set_aspect(1 / 0.75)
         ax.set_title(title, fontsize=9, loc="left", fontweight="bold")
-        ax.set_xticks([]); ax.set_yticks([])
-        for s in ax.spines.values():
-            s.set_visible(True)
+        style.map_ticks(ax)
 
     def cat(ax, dom, title):
         idx = np.full(lat.shape, np.nan)

@@ -1,5 +1,5 @@
 """
-Figure: the analyzed events on a hillshade, colored by rainfall regime (AGU
+Figure: the analyzed events on shaded relief, colored by rainfall regime (AGU
 2026 talk).
 
 Regime is the season of annual-maximum 60-min rainfall at the event, from the
@@ -7,31 +7,28 @@ Atlas 14 station climatology. Grey events have no regime: Oregon and Washington
 lie outside Atlas 14, the eight events with year-only placeholder dates are not
 scored, and one site is autumn-intense.
 
+Drawn in longitude and latitude on the extent, relief and degree ticks of the
+rainfall maps (``pfdf_seasonality.relief``, ``style.map_ticks``), so every map in
+the talk shares one frame. It was previously drawn in Albers equal-area. Also
+writes the map without its title for the talk slide (talk_database_by_regime.png).
+
   python scripts/plots/plot_database_map.py
 """
 from __future__ import annotations
-
-import importlib
-import sys
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from pfdf_seasonality.paths import REPO  # noqa: E402
-
-# Reuse the comparability map's hillshade rather than a second copy of it.
-sys.path.insert(0, str(REPO / "scripts" / "checks"))
-_rc = importlib.import_module("record_comparability_map")
-
-from pfdf_seasonality import style  # noqa: E402
-from pfdf_seasonality.cluster import fire_ids  # noqa: E402
-from pfdf_seasonality.events import load_events  # noqa: E402
-from pfdf_seasonality.paths import FIGURES, PROCESSED, STATES_ZIP  # noqa: E402
+from pfdf_seasonality import relief, style
+from pfdf_seasonality.cluster import fire_ids
+from pfdf_seasonality.events import load_events
+from pfdf_seasonality.paths import FIGURES, PROCESSED, STATES_ZIP
+from pfdf_seasonality.style import WEST_EXTENT as EXTENT
 
 style.apply()
 COLOR = {"DJF": "#56B4E9", "JJA": "#E69F00"}
-LABEL = {"DJF": "winter-intense regime", "JJA": "summer-intense regime"}
+LABEL = {"DJF": "winter-intense", "JJA": "summer-intense"}
 
 
 def main():
@@ -42,32 +39,38 @@ def main():
     ev["fire"] = fire_ids(ev.event_id, ev.fire_key)
     ok = ev.int60m_ok.astype("boolean").fillna(False).astype(bool)
     ev["regime"] = ev.int60m_season.where(ok & ev.int60m_season.isin(["DJF", "JJA"]))
-    pts = gpd.GeoDataFrame(ev, geometry=gpd.points_from_xy(ev.longitude, ev.latitude),
-                           crs=4326).to_crs(_rc.ALBERS)
-    states = gpd.read_file(STATES_ZIP).to_crs(_rc.ALBERS)
-    west = states[states.STUSPS.isin(_rc.WEST_STATES)]
+    states = gpd.read_file(STATES_ZIP).to_crs(4326)
 
-    fig, ax = plt.subplots(figsize=(7.6, 8.2))
-    hs, extent = _rc.hillshade_albers(None)
-    ax.imshow(hs, cmap="Greys_r", extent=extent, origin="upper", vmin=0.05, vmax=1.05,
-              interpolation="bilinear", zorder=0, alpha=0.85)
-    west.boundary.plot(ax=ax, linewidth=0.6, color="0.25", zorder=2)
-    other = pts[pts.regime.isna()]
-    ax.scatter(other.geometry.x, other.geometry.y, s=30, color="0.55", edgecolor="0.15",
-               lw=0.5, zorder=3, label=f"no regime: outside Atlas 14, or date uncertain ({len(other)})")
+    # Sized like the rainfall-map panels, so text and ticks match them on a slide.
+    fig, ax = plt.subplots(figsize=(4.6, 5.1))
+    relief.base(ax)
+    states.boundary.plot(ax=ax, linewidth=0.45, color="0.25", zorder=2)
+    other = ev[ev.regime.isna()]
+    ax.scatter(other.longitude, other.latitude, s=14, color="0.55", edgecolor="0.15",
+               lw=0.4, zorder=3, label=f"no regime ({len(other)})")
     for reg in ("DJF", "JJA"):
-        s = pts[pts.regime == reg]
-        ax.scatter(s.geometry.x, s.geometry.y, s=34, color=COLOR[reg], edgecolor="0.15",
-                   lw=0.5, zorder=4, label=f"{LABEL[reg]} ({len(s)})")
-    b = west.total_bounds
-    ax.set_xlim(b[0] - 5e4, b[2] + 5e4); ax.set_ylim(b[1] - 5e4, b[3] + 5e4)
-    ax.set_xticks([]); ax.set_yticks([]); ax.set_aspect("equal")
-    ax.set_title(f"{len(pts)} runoff-generated postfire debris-flow events, "
-                 f"{pts.fire.nunique()} fires", loc="left", fontweight="bold", fontsize=11)
-    ax.legend(loc="lower left", fontsize=9, frameon=True, framealpha=0.92,
-              title="events, by 60-min rainfall regime", title_fontsize=9)
-    fig.savefig(FIGURES / "database_by_regime.png", dpi=200, bbox_inches="tight")
-    print(f"wrote {FIGURES / 'database_by_regime.png'}")
+        s = ev[ev.regime == reg]
+        ax.scatter(s.longitude, s.latitude, s=16, color=COLOR[reg], edgecolor="0.15",
+                   lw=0.4, zorder=4, label=f"{LABEL[reg]} ({len(s)})")
+    ax.set_xlim(*EXTENT[:2]); ax.set_ylim(*EXTENT[2:]); ax.set_aspect(1 / 0.75)
+    style.map_ticks(ax)
+    ax.set_title(f"{len(ev)} runoff-generated postfire debris-flow events, "
+                 f"{ev.fire.nunique()} fires", loc="left", fontweight="bold", fontsize=8)
+    # Below the map in one row, as on the station map: inside, it covers events.
+    h, lab = ax.get_legend_handles_labels()
+    order = [1, 2, 0]                                    # winter, summer, no regime
+    ax.legend([h[i] for i in order], [lab[i] for i in order], loc="upper center",
+              bbox_to_anchor=(0.5, -0.045), ncol=3, frameon=False, fontsize=7,
+              title="60-min rainfall regime", title_fontsize=7,
+              handletextpad=0.1, columnspacing=1.0)
+    out = FIGURES / "database_by_regime.png"
+    fig.savefig(out, dpi=200, bbox_inches="tight")
+    print(f"wrote {out}")
+
+    ax.set_title("", loc="left")
+    out = FIGURES / "talk_database_by_regime.png"
+    style.save_panel(fig, ax, out, dpi=200)
+    print(f"wrote {out}")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,9 @@
 Map the seasonality of intense short-duration rainfall from Atlas 14 station
 annual maxima, for visual comparison with the CONUS404-derived maps.
 
+Also writes the 60-min panel alone, with its own legend, for the AGU talk
+(talk_station_seasonality_60m.png).
+
   python scripts/plots/plot_station_seasonality.py
 """
 from __future__ import annotations
@@ -14,7 +17,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.lines import Line2D
 from pfdf_seasonality.paths import PROCESSED, FIGURES, STATES_ZIP
-from pfdf_seasonality import style
+from pfdf_seasonality import relief, style
 from pfdf_seasonality.style import WEST_EXTENT as EXTENT
 
 style.apply()
@@ -38,6 +41,7 @@ def load():
 
 
 def panel(ax, d, col, title, states):
+    relief.base(ax)
     states.boundary.plot(ax=ax, linewidth=0.4, color="0.35")
     for key, sty in SEASON_STYLE.items():
         s = d[d[col] == key]
@@ -49,7 +53,7 @@ def panel(ax, d, col, title, states):
     ax.set_ylim(EXTENT[2], EXTENT[3])
     ax.set_aspect(1 / 0.75)
     ax.set_title(f"{title}\n(n = {len(d)} stations)", fontsize=9)
-    ax.set_xticks([]); ax.set_yticks([])
+    style.map_ticks(ax)
 
 
 def main():
@@ -78,6 +82,14 @@ def main():
 
     out = FIGURES / "atlas14_station_seasonality_map.png"
     fig.savefig(out, bbox_inches="tight")
+    print("wrote", out)
+
+    ax = axes[1, 0]
+    leg = ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, -0.045),
+                    ncol=5, frameon=False, handletextpad=0.2, columnspacing=1.0)
+    out = FIGURES / "talk_station_seasonality_60m.png"
+    style.save_panel(fig, ax, out)
+    leg.remove()
     print("wrote", out)
 
 

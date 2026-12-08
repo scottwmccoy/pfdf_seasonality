@@ -4,7 +4,9 @@ Map the Atlas 14 60-min seasonality product over the western US, from the
 
 The point of the left panel is to show the product's *actual* spatial
 resolution: it is piecewise-constant over regional-frequency sub-regions, so
-"classify a pixel" really means "classify a sub-region".
+"classify a pixel" really means "classify a sub-region". Each probe point fills
+its 0.5-degree cell, so the maps read as the product's own raster, draped over
+shaded relief.
 
   python scripts/plots/plot_atlas14_grid.py
 """
@@ -20,7 +22,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 from pfdf_seasonality.paths import ATLAS14, PROCESSED, FIGURES, STATES_ZIP
 from pfdf_seasonality.seasons import SEASONS
-from pfdf_seasonality import style
+from pfdf_seasonality import relief, style
 from pfdf_seasonality.style import SEASON_COLOR, WEST_EXTENT as EXTENT
 
 style.apply()
@@ -30,12 +32,21 @@ GRID = ATLAS14 / "atlas14_grid_60m_0.5.csv"
 
 
 def frame(ax, states, title):
+    relief.drape(ax)
     states.boundary.plot(ax=ax, linewidth=0.4, color="0.25", zorder=5)
     ax.set_xlim(EXTENT[0], EXTENT[1])
     ax.set_ylim(EXTENT[2], EXTENT[3])
     ax.set_aspect(1 / 0.75)
     ax.set_title(title, fontsize=9)
-    ax.set_xticks([]); ax.set_yticks([])
+    style.map_ticks(ax)
+
+
+def cells(ax, xs, ys, lon, lat, val, **kw):
+    """Fill the 0.5-degree probe cells at (lon, lat) with val, as a raster."""
+    z = np.full((len(ys), len(xs)), np.nan)
+    z[np.searchsorted(ys, lat), np.searchsorted(xs, lon)] = val
+    return ax.pcolormesh(xs, ys, np.ma.masked_invalid(z), shading="nearest",
+                         rasterized=True, **kw)
 
 
 def main():
@@ -52,6 +63,13 @@ def main():
     cov["season_share"] = np.where(tot > 0, seas.max(axis=1) / tot, np.nan)
 
     ev = pd.read_csv(EVENTS)
+    xs, ys = np.unique(g.lon), np.unique(g.lat)
+    gap = g[~g.covered]
+
+    def no_coverage(ax):
+        cells(ax, xs, ys, gap.lon, gap.lat, np.zeros(len(gap)),
+              cmap=ListedColormap(["0.88"]), vmin=0, vmax=1)
+
     fig, axes = plt.subplots(1, 3, figsize=(15, 5.6))
 
     # --- panel 1: how coarse is it, really
@@ -60,10 +78,9 @@ def main():
     ids = np.sort(cov.region_id.unique())
     shuffled = rng.permutation(len(ids))
     lut = dict(zip(ids, shuffled))
-    ax.scatter(cov.lon, cov.lat, s=8, marker="s",
-               c=[lut[i] for i in cov.region_id], cmap="tab20", linewidths=0)
-    ax.scatter(g.loc[~g.covered, "lon"], g.loc[~g.covered, "lat"], s=8, marker="s",
-               c="0.88", linewidths=0)
+    cells(ax, xs, ys, cov.lon, cov.lat, [lut[i] for i in cov.region_id], cmap="tab20",
+          vmin=0, vmax=len(ids) - 1)
+    no_coverage(ax)
     frame(ax, states, f"Atlas 14 seasonality sub-regions (60-min)\n"
                       f"{len(ids)} distinct curves; grey = no coverage")
 
@@ -72,10 +89,9 @@ def main():
     # separates Jul from Sep legibly at this marker size; strength is both more
     # useful and unambiguous, and panel 3 already carries "which season".
     ax = axes[1]
-    sc = ax.scatter(cov.lon, cov.lat, s=8, marker="s", c=100 * cov.season_share,
-                    cmap="viridis", vmin=25, vmax=100, linewidths=0)
-    ax.scatter(g.loc[~g.covered, "lon"], g.loc[~g.covered, "lat"], s=8, marker="s",
-               c="0.88", linewidths=0)
+    sc = cells(ax, xs, ys, cov.lon, cov.lat, 100 * cov.season_share,
+               cmap="viridis", vmin=25, vmax=100)
+    no_coverage(ax)
     cb = fig.colorbar(sc, ax=ax, fraction=0.045, pad=0.02)
     cb.set_label("% of 60-min exceedances in the leading season", fontsize=8)
     frame(ax, states, "Strength of seasonality\n(25% = aseasonal, 100% = one season only)")
@@ -85,10 +101,9 @@ def main():
     order = list(SEASONS)
     cmap = ListedColormap([SEASON_COLOR[s] for s in order])
     idx = cov.dominant_season.map({s: i for i, s in enumerate(order)}).to_numpy()
-    ax.scatter(cov.lon, cov.lat, s=8, marker="s", c=idx, cmap=cmap,
-               norm=BoundaryNorm(np.arange(-0.5, 4.5), 4), linewidths=0)
-    ax.scatter(g.loc[~g.covered, "lon"], g.loc[~g.covered, "lat"], s=8, marker="s",
-               c="0.88", linewidths=0)
+    cells(ax, xs, ys, cov.lon, cov.lat, idx, cmap=cmap,
+          norm=BoundaryNorm(np.arange(-0.5, 4.5), 4))
+    no_coverage(ax)
     ax.scatter(ev.longitude, ev.latitude, s=9, facecolors="none",
                edgecolors="k", linewidths=0.5, zorder=6)
     frame(ax, states, "Season with most 60-min exceedances,\n"

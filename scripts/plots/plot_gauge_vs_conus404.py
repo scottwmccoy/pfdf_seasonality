@@ -1,6 +1,9 @@
 """
 Gauges vs CONUS404, side by side — do the two independent lines tell the same story?
 
+Also writes panel c alone for the AGU talk, with its heading
+(talk_wet_vs_intense.png) and without it (talk_wet_vs_intense_bare.png).
+
   python scripts/plots/plot_gauge_vs_conus404.py
 """
 from __future__ import annotations
@@ -15,7 +18,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 from pfdf_seasonality.paths import CONUS404, PROCESSED, FIGURES, STATES_ZIP
 from pfdf_seasonality.seasons import SEASONS, normalize
-from pfdf_seasonality import style
+from pfdf_seasonality import relief, style
 from pfdf_seasonality.style import SEASON_COLOR, WEST_EXTENT as EXTENT
 
 style.apply()
@@ -28,13 +31,12 @@ MON = [pd.Timestamp(2001, m, 1).strftime("%b")[0] for m in range(1, 13)]
 
 
 def frame(ax, states, title):
+    relief.drape(ax)
     states.boundary.plot(ax=ax, linewidth=0.4, color="0.25", zorder=5)
     ax.set_xlim(*EXTENT[:2]); ax.set_ylim(*EXTENT[2:])
     ax.set_aspect(1 / 0.75)
     ax.set_title(title, fontsize=9, loc="left", fontweight="bold")
-    ax.set_xticks([]); ax.set_yticks([])
-    for s in ax.spines.values():
-        s.set_visible(True)
+    style.map_ticks(ax)
 
 
 def main():
@@ -105,7 +107,7 @@ def main():
     frame(ax, states, "b  Atlas 14 gauges on the CONUS404 field")
 
     # --- (c) where the two models disagree, in CONUS404
-    ax = fig.add_subplot(gs[0, 2])
+    ax = axc = fig.add_subplot(gs[0, 2])
     same = d_int == d_wet
     ax.pcolormesh(lon, lat, np.where(same, 0, 1), shading="nearest", rasterized=True,
                   cmap=ListedColormap(["#DDD8CE", "#D55E00"]), vmin=0, vmax=1)
@@ -187,6 +189,12 @@ def main():
     out = FIGURES / "gauge_vs_conus404.png"
     fig.savefig(out, bbox_inches="tight")
     print("wrote", out)
+
+    for out in (FIGURES / "talk_wet_vs_intense.png", FIGURES / "talk_wet_vs_intense_bare.png"):
+        if out.stem.endswith("_bare"):
+            axc.set_title("", loc="left")
+        style.save_panel(fig, axc, out)
+        print("wrote", out)
 
 
 if __name__ == "__main__":
